@@ -1,0 +1,12 @@
+{
+  "hinweis": "Folgen, die bei Spotify zurückgezogen wurden (nicht mehr im Feed). Von Hand gepflegt, siehe CLAUDE.md „Zurückgezogene Folge entfernen“. Je Eintrag: 301 von /episodes/<slug>/ auf /episodes/<ziel>/ (.htaccess aus scripts/nach-dem-build.mjs); adressen-pruefen.mjs bricht ab, wenn slug oder guid wieder in content/folgen.json stehen oder das Ziel fehlt.",
+  "folgen": [
+    {
+      "slug": "dlizkfi-adventskalender-turchen-1-24-turchen-24-uberraschungen",
+      "guid": "a90693db-4e53-44f8-a1b9-91b73f268985",
+      "datum": "2026-11-01",
+      "grund": "Bei Spotify doppelt veröffentlicht, Version vom 01.11.2026 auf Entwurf gesetzt",
+      "ziel": "dlizkfi-adventskalender-turchen-1-24-turchen-24-uberraschungen-2"
+    }
+  ]
+}

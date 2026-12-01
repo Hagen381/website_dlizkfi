@@ -81,6 +81,22 @@ mehr.
 - `content/alte-adressen.json` = alle Folgen-Adressen aus PodViews
   `sitemap-episodes.xml`. `scripts/adressen-pruefen.mjs` läuft vor jedem Build
   und bricht ab, wenn eine davon fehlt.
+- **Zurückgezogene Folge entfernen** (bei Spotify auf Entwurf gesetzt/
+  gelöscht, nicht mehr im Feed): `feed-holen.mjs` behält verwaiste Folgen
+  absichtlich — also von Hand (1) den Eintrag aus `content/folgen.json`
+  (`anzahl` mit anpassen) und `content/themen.json` löschen, (2) in
+  `content/zurueckgezogene-folgen.json` eintragen (`slug`, `guid`, `datum`,
+  `grund`, `ziel` = Folge, auf die weitergeleitet wird). Daraus erzeugt
+  `nach-dem-build.mjs` je einen 301 in der `.htaccess` (ein Schritt, vor der
+  Schrägstrich-Regel; der alte Ordner auf dem Server bleibt liegen),
+  `adressen-pruefen.mjs` bricht ab, wenn Slug oder guid wieder in
+  `folgen.json` stehen, das Ziel fehlt, es eine alte PodView-Adresse ist
+  (`alte-adressen.json` — die nie entfernen) oder eine Kette entsteht, und
+  `live-pruefen.mjs` prüft 301 (mit/ohne Schrägstrich), Ziel 200 und dass die
+  alte Adresse nicht auf `/episodes/`, Startseite und Sitemap steht. Steht
+  die Folge später wieder im Feed: Eintrag in `zurueckgezogene-folgen.json`
+  entfernen. Erster Fall 01.12.2026: Türchen 1 (01.11.2026, doppelt
+  veröffentlicht) → `…-uberraschungen-2`.
 
 ### Transkripte (Vorbereitung Blog)
 

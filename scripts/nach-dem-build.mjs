@@ -59,6 +59,17 @@ const host = new URL(url).host; // www.…
 const ohneWww = host.replace(/^www\./, "");
 const esc = (s) => s.replace(/\./g, "\\.");
 
+// Bei Spotify zurückgezogene Folgen: je EIN 301 auf die richtige Folge
+// (content/zurueckgezogene-folgen.json; Slugs prüft adressen-pruefen.mjs).
+const zurueckgezogen = JSON.parse(fs.readFileSync(path.join(wurzel, "content/zurueckgezogene-folgen.json"), "utf8")).folgen;
+for (const z of zurueckgezogen) {
+  if (![z.slug, z.ziel].every((s) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s || ""))) {
+    console.error(`Ungültiger Eintrag in content/zurueckgezogene-folgen.json: ${z.slug} → ${z.ziel}`);
+    process.exit(1);
+  }
+}
+const zurueckRegeln = zurueckgezogen.map((z) => `RewriteRule ^episodes/${z.slug}(/.*)?$ /episodes/${z.ziel}/? [R=301,L]`).join("\n");
+
 const htaccess = `# =====================================================================
 # Von scripts/nach-dem-build.mjs erzeugt — nicht von Hand bearbeiten.
 # =====================================================================
@@ -87,6 +98,10 @@ RewriteRule ^sitemap-(pages|episodes)\\.xml$ /sitemap.xml? [R=301,L]
 RewriteRule ^episodes/page(/[0-9]+)?/?$ /episodes/? [R=301,L]
 RewriteCond %{QUERY_STRING} (^|&)page=[0-9]+(&|$)
 RewriteRule ^episodes/?$ /episodes/? [R=301,L]
+
+# Bei Spotify zurückgezogene Folgen -> richtige Folge, je EIN 301 (vor der
+# Schrägstrich-Regel, sonst Kette; alte Ordner auf dem Server bleiben liegen).
+${zurueckRegeln}
 
 # Fehlenden Schrägstrich am Ende ergänzen (nur für vorhandene Ordner)
 RewriteCond %{REQUEST_FILENAME} -d

@@ -132,6 +132,11 @@ if (host.startsWith("www.")) {
     // Blätterseiten gibt es seit 12.11.2026 nicht mehr: je EIN 301 auf /episodes/
     [`https://${host}/episodes/?page=2`, `https://${host}/episodes/`],
     [`https://${host}/episodes/page/2/`, `https://${host}/episodes/`],
+    // Bei Spotify zurückgezogene Folgen: je EIN 301 auf die richtige Folge
+    ...JSON.parse(fs.readFileSync("content/zurueckgezogene-folgen.json", "utf8")).folgen.flatMap((z) => [
+      [`https://${host}/episodes/${z.slug}/`, `https://${host}/episodes/${z.ziel}/`],
+      [`https://${host}/episodes/${z.slug}`, `https://${host}/episodes/${z.ziel}/`],
+    ]),
   ];
   for (const [von, nach] of faelle) {
     try {
@@ -141,6 +146,26 @@ if (host.startsWith("www.")) {
     } catch (e) {
       pruefe(false, `${von} → keine Antwort (${e.cause?.code || e.message})`);
     }
+  }
+}
+
+// Zurückgezogene Folgen: Ziel liefert 200, die alte Adresse steht weder auf
+// /episodes/ noch in der Sitemap noch auf der Startseite, das Ziel genau einmal
+// in der Sitemap und auf /episodes/.
+{
+  const zurueck = JSON.parse(fs.readFileSync("content/zurueckgezogene-folgen.json", "utf8")).folgen;
+  const [epH, smH, stH] = await Promise.all(["/episodes/", "/sitemap.xml", "/"].map(async (p) => (await fetch(basis + p)).text()));
+  const anzahl = (t, s) => t.split(s).length - 1;
+  for (const z of zurueck) {
+    const r = await fetch(`${basis}/episodes/${z.ziel}/`, { redirect: "manual" });
+    pruefe(r.status === 200, `Ziel /episodes/${z.ziel}/ → ${r.status}`);
+    const alt = `/episodes/${z.slug}/`, ziel = `/episodes/${z.ziel}/`;
+    pruefe(!epH.includes(`"${alt}"`) && !stH.includes(`"${alt}"`) && !smH.includes(`${alt}<`), `Zurückgezogen ${alt}: nicht auf /episodes/, Startseite, Sitemap`);
+    // Jede Folge steht auf /episodes/ gleich oft als Link (Walzen-Karte + Liste
+    // ohne JS) — das Ziel so oft wie eine beliebige andere Folge.
+    const ref = JSON.parse(fs.readFileSync("content/folgen.json", "utf8")).folgen.find((f) => f.slug !== z.ziel).slug;
+    const nZiel = anzahl(epH, `href="${ziel}"`), nRef = anzahl(epH, `href="/episodes/${ref}/"`);
+    pruefe(anzahl(smH, `${ziel}</loc>`) === 1 && nZiel > 0 && nZiel === nRef, `${ziel}: genau 1× in der Sitemap (${anzahl(smH, `${ziel}</loc>`)}), auf /episodes/ als eine Folge (${nZiel} Links wie ${ref}: ${nRef})`);
   }
 }
 
