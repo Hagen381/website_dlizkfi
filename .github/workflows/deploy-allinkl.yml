@@ -14,6 +14,13 @@ name: Deploy zu All-Inkl
 #     sie stark verspaetet — deshalb Minute 17 und viele Versuche:
 #       Mo 03:17, 05:17, 07:17, 09:17, 11:17, 13:17, 15:17 UTC
 #       Di 01:17, 04:17 UTC (04:17 = letzter Lauf, prueft „seit Montag“)
+#     Dazu taeglich (seit 01.12.2026, Advent: jeden Tag eine Folge bis 24.12.)
+#       03:17, 08:17, 13:17 UTC an allen Tagen ausser Montag (montags laufen
+#       schon die Laeufe oben; gleiche Zeit doppelt wuerde nur in der
+#       concurrency-Warteschlange landen)
+#     Das ist das ZWEITE Netz: Hauptnetz ist eine geplante Claude-Aufgabe
+#     (taeglich 08:00 UTC = 15:00 Bangkok). Die Warnung „seit Montag“ kommt
+#     nur beim Cron "17 4 * * 2" (Vergleich mit github.event.schedule).
 #     Jeder Lauf ist idempotent: Er holt den Feed; gebaut und hochgeladen wird
 #     NUR, wenn sich content/folgen.json geaendert hat (dann: committen,
 #     pushen, bauen, ausliefern, Live-Pruefung der neuesten Folge,
@@ -51,6 +58,7 @@ on:
     - cron: "17 3,5,7,9,11,13,15 * * 1"  # Mo 03:17 … 15:17 UTC, alle 2 h
     - cron: "17 1 * * 2"                 # Di 01:17 UTC
     - cron: "17 4 * * 2"                 # Di 04:17 UTC (letzter Lauf, Warnung „seit Montag“)
+    - cron: "17 3,8,13 * * 0,2-6"        # taeglich ausser Mo 03:17, 08:17, 13:17 UTC (zweites Netz, Advent)
 
 permissions:
   contents: write
@@ -82,7 +90,7 @@ jobs:
         run: npm ci
 
       # ------------------------------------------------------------------
-      # Feed-Abgleich (Montagslauf bzw. manuell)
+      # Feed-Abgleich (Zeitplan-Laeufe bzw. manuell)
       # ------------------------------------------------------------------
       - name: Feed holen
         id: feed
@@ -185,6 +193,7 @@ jobs:
             { echo "### Keine neue Folge"; echo; echo "Feed unverändert, neueste Folge: $neueste. Kein Build, kein Upload."; } >> "$GITHUB_STEP_SUMMARY"
           fi
           # Letzter Dienstagslauf: Ist eine Folge vom Montag im Feed? (Nur Warnung, kein roter Lauf.)
+          # NUR beim genauen Cron "17 4 * * 2" — die täglichen Läufe (auch Di) melden nichts.
           if [ "$ZEITPLAN" = "17 4 * * 2" ]; then
             montag=$(date -u -d 'last monday' +%Y-%m-%d)
             if node -e "process.exit(require('./content/folgen.json').folgen.some(f => f.datum.slice(0,10) >= '$montag') ? 0 : 1)"; then
@@ -335,7 +344,7 @@ jobs:
       # lftp ohne apt-Abhaengigkeit (Runner-Stoerung 11.11.2026): erst das
       # Ubuntu-Paket aus dem Actions-Cache, sonst apt, sonst conda-forge.
       # Details: scripts/lftp-installieren.sh
-      # Zeitplan-Läufe (Mo/Di) holen das Paket immer ab, auch ohne neue Folge:
+      # Zeitplan-Läufe (Mo/Di und täglich) holen das Paket immer ab, auch ohne neue Folge:
       # GitHub löscht Cache-Einträge nach 7 Tagen ohne Zugriff — so ist es am
       # Montag sicher da (und wird bei funktionierendem apt neu gefüllt).
       - name: lftp-Paket aus dem Cache holen
