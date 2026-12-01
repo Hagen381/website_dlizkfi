@@ -195,7 +195,8 @@ mehr.
     falschem Format. **Neue Folge ohne Eintrag: KEIN Abbruch** — Themen per
     Stichwortregeln aus Titel/Shownotes (`scripts/themen-regeln.mjs`: Titel
     zählt immer, Shownotes ab 2 Treffern, ohne den Standard-Schluss; max. 3,
-    sonst „updates“), Eintrag mit `"auto": true`, Warnung „Themen
+    sonst „updates“; „Adventskalender“ im Titel → nur „updates“, seit
+    01.12.2026), Eintrag mit `"auto": true`, Warnung „Themen
     automatisch vergeben: <slug> → …“ gelb im Log und in der
     Zusammenfassung des Laufs (auch danach bei jedem Build, solange der
     Eintrag ungeprüft ist) — pro Lauf nur EINMAL: Im Montagslauf läuft das

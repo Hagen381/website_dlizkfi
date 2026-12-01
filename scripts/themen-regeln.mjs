@@ -7,7 +7,8 @@
 // der Podcast gefällt …“), klein geschrieben, ohne Akzente (ä bleibt ä).
 // Ein Treffer im Titel zählt immer, in den Shownotes erst ab zwei Treffern
 // (sonst bekäme fast jede Folge jedes Thema). Höchstens drei Themen, die
-// stärksten zuerst; kein Treffer → „updates“.
+// stärksten zuerst; kein Treffer → „updates“. Sonderregel: „Adventskalender“
+// im Titel → nur „updates“.
 
 export const REGELN = {
   vorbereiten: /auswander|vorbereit|umzug|container|haushaltsaufl|abschied|kündig|ausreise/g,
@@ -30,6 +31,9 @@ const SCHLUSS = /wenn dir der podcast gef(ä|a)llt[\s\S]*$/i;
 export function themenVorschlag(titel, shownotesHtml) {
   const klar = (s) => s.toLowerCase().replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ");
   const t = klar(titel);
+  // Adventskalender-Folgen (Dezember) sind immer Life-Updates — nur dieses
+  // Thema, auch wenn die Shownotes z. B. nach „reisen“ klingen.
+  if (/adventskalender/.test(t)) return ["updates"];
   const n = klar(shownotesHtml).replace(SCHLUSS, "");
   const punkte = [];
   for (const [key, muster] of Object.entries(REGELN)) {
