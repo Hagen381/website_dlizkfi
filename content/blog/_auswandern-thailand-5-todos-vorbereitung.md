@@ -3,7 +3,7 @@ titel: "Auswandern nach Thailand: Unsere 5 wichtigsten To-dos vor dem Abflug"
 folge-slug: 5-to-do-s-beim-auswandern
 beschreibung: "Auswandern nach Thailand mit Familie: Unsere Erfahrungen mit Krankenversicherung, DTV-Visum, Firmengründung, Haushaltsauflösung und Gepäck."
 kartenbild: "20250823_092152.jpg"
-kartenbild-position: "50% 55%"
+kartenbild-position: "50% 50%"
 ---
 
 Unsere Küche ist verkauft. Genauso wie einige andere Möbelstücke, die noch ganz selbstverständlich in unserer Wohnung stehen und die wir auch weiterhin benutzen. Der neue Besitzer hat sogar schon einen Teil des Kaufpreises bezahlt. Abholen wird er die Sachen allerdings erst Ende August.
