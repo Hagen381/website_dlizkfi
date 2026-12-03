@@ -294,7 +294,9 @@ mehr.
   Build trotzdem neu ohne EXIF/GPS nach `public/images/blog/` (Build-Ergebnis,
   nicht im Repo), fehlt ein Bild, bricht der Build ab.
   `scripts/metadaten-pruefen.mjs` prüft in Vorschau und Deploy jedes Bild im
-  Export auf EXIF/XMP/IPTC.
+  Export auf EXIF/XMP/IPTC und C2PA (Herkunftsnachweis von KI-Grafiken:
+  JPEG-APP11/JUMBF, PNG `caBX`, WEBP `C2PA` — sharp meldet das nicht, das
+  Skript liest die Kopfsegmente selbst; seit 03.12.2026).
 - **Kinder (Heinrich, Hermine) nie frontal erkennbar** — und auch keine
   fremden Kinder. Silhouetten, von hinten, klein im Hintergrund sind okay.
   Vor dem Veröffentlichen jedes Bild daraufhin ansehen.
@@ -307,7 +309,17 @@ mehr.
   gezeigt (`max-width` = Bildbreite, zentriert; `sizes` entsprechend, damit
   der Browser keine größere Variante lädt). Breitere Bilder füllen die
   Spalte. Die Hochformat-Fotos der Übergaben (747×1600) sind breiter als
-  584 px und füllen die Spalte (bis 620 px Höhe beschnitten). Jede Karte auf `/blog/` zeigt das
+  584 px und füllen die Spalte (bis 620 px Höhe beschnitten).
+  **Grafiken mit Text nie beschneiden** (seit 03.12.2026): Dateiname beginnt
+  mit `vergleich-` (z. B. `vergleich-diy-adventskalender.jpg`) → keine
+  620-px-Grenze, kein object-fit, ganzes Bild in Spaltenbreite; dazu ein Link
+  auf die Originaldatei (volle Größe zum Lesen am Handy). Regel
+  `ganzesBild()` in `src/components/BlogBild.tsx`. Neue Text-Grafiken also
+  mit `vergleich-` benennen.
+  **Listen** (`- …`, erstmals 03.12.2026): `.artikel ul/ol/li` in
+  `globals.css` — Aufzählungszeichen `--secondary-text`, 0,4 em zwischen den
+  Punkten, der Absatz direkt davor rückt auf 0,6 em heran.
+  Jede Karte auf `/blog/` zeigt das
   Kartenbild: optionales Frontmatter `kartenbild: <datei>` (muss im Artikel
   vorkommen, sonst Build-Abbruch), ohne Feld das erste Bild;
   `kartenbild-position` (optional, z. B. `"50% 60%"`) setzt den Ausschnitt
