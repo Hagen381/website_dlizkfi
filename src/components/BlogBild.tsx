@@ -1,5 +1,5 @@
 import ExportedImage from "next-image-export-optimizer";
-import { basePath } from "@/lib/base-path";
+import { basePath, mitBasePath } from "@/lib/base-path";
 import type { CSSProperties } from "react";
 import type { ArtikelBild } from "@/lib/blog";
 
@@ -37,12 +37,29 @@ export function BlogBildRoh({ bild, sizes, className = "", priority = false, wic
 // höchstens Originalbreite, zentriert.
 const SPALTE = 584;
 
+// Grafiken mit Text (Dateiname beginnt mit „vergleich-“) werden nie
+// beschnitten: keine 620-px-Höhengrenze, ganzes Bild. Weil der Text mobil
+// klein wird, ist die Grafik ein Link auf die Originaldatei (volle Größe).
+export function ganzesBild(src: string) {
+  return /(^|\/)vergleich-[^/]*$/.test(src);
+}
+
 export default function BlogBild({ bild }: { bild: ArtikelBild }) {
   const schmal = bild.width < SPALTE;
+  const ganz = ganzesBild(bild.src);
   const sizes = schmal ? `(min-width: 768px) ${bild.width}px, min(calc(100vw - 2rem), ${bild.width}px)` : `(min-width: 768px) ${SPALTE}px, calc(100vw - 2rem)`;
+  const bildElement = (
+    <BlogBildRoh bild={bild} sizes={sizes} className={`mx-auto h-auto w-full rounded-2xl shadow-sm ${ganz ? "" : "max-h-[620px] object-cover"}`} style={schmal ? { maxWidth: bild.width } : undefined} />
+  );
   return (
     <figure className="my-10">
-      <BlogBildRoh bild={bild} sizes={sizes} className="mx-auto h-auto max-h-[620px] w-full rounded-2xl object-cover shadow-sm" style={schmal ? { maxWidth: bild.width } : undefined} />
+      {ganz ? (
+        <a href={mitBasePath(bild.src)} className="block rounded-2xl" aria-label={`${bild.alt} – Grafik in voller Größe öffnen`}>
+          {bildElement}
+        </a>
+      ) : (
+        bildElement
+      )}
       <figcaption className="mt-3 text-center text-sm text-muted">{bild.alt}</figcaption>
     </figure>
   );
