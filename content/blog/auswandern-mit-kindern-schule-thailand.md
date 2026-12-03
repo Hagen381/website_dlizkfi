@@ -3,7 +3,7 @@ titel: "Auswandern mit Kindern: Und was ist dann mit der Schule?"
 folge-slug: was-ist-eigentlich-mit-schule-the-number-one-question
 beschreibung: "Auswandern mit schulpflichtigen Kindern: Warum wir in Thailand alternative Bildungswege ausprobieren möchten und noch keine Schule ausgewählt haben."
 kartenbild: "20230122_112108.jpg"
-kartenbild-position: "50% 60%"
+kartenbild-position: "50% 70%"
 ---
 
 „Und was macht ihr dann mit der Schule?“
