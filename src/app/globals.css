@@ -253,6 +253,22 @@
 .artikel ol {
   list-style: decimal;
 }
+/* Listen im Artikel (erstmals im Adventskalender-Artikel, 03.12.2026):
+   Absatz mit Doppelpunkt davor rückt näher an die Liste, Punkte mit etwas
+   Luft dazwischen, Aufzählungszeichen in Orange (dunkle Variante, 6,2:1). */
+.artikel p:has(+ ul),
+.artikel p:has(+ ol) {
+  margin-bottom: 0.6em;
+}
+.artikel li {
+  padding-left: 0.3em;
+}
+.artikel li + li {
+  margin-top: 0.4em;
+}
+.artikel li::marker {
+  color: var(--color-secondary-text);
+}
 .artikel blockquote {
   border-left: 4px solid var(--color-primary);
   padding-left: 1em;
