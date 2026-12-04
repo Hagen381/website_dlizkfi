@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Cover from "@/components/Cover";
 import PlattformLogo from "@/components/PlattformLogo";
-import { footerNavigation, plattformen, siteConfig } from "@/lib/site-config";
+import { folgenAuf, footerNavigation, plattformen, siteConfig } from "@/lib/site-config";
 
 // Fusszeile wie auf der Live-Seite, aber ohne "Erstellt mit PodView" und
 // ohne den PodSEO-Werbelink. Dafür Impressum + Datenschutz.
@@ -9,7 +9,7 @@ export default function Footer() {
   return (
     <footer className="mt-auto border-t border-border bg-surface">
       <div className="mx-auto max-w-7xl px-6 pt-12 pb-8">
-        <div className="grid gap-10 md:grid-cols-3">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link href="/" className="inline-flex min-h-11 items-center" aria-label="Startseite">
               <Cover groesse={40} sizes="40px" className="h-10 w-10 rounded-sm" />
@@ -34,6 +34,19 @@ export default function Footer() {
               {plattformen.map((p) => (
                 <li key={p.id}>
                   <a href={p.url} target="_blank" rel="noopener" className="kipp kipp-dezent inline-flex min-h-11 items-center gap-2 rounded-lg border border-border/70 bg-bg px-3 text-sm text-muted hover:text-text md:min-h-9">
+                    <PlattformLogo p={p} groesse={16} />
+                    {p.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold tracking-wider uppercase">Folgen</h2>
+            <ul className="mt-2 grid grid-cols-1 gap-2">
+              {folgenAuf.map((p) => (
+                <li key={p.id}>
+                  <a href={p.url} target="_blank" rel="noopener" className="kipp kipp-dezent inline-flex min-h-11 items-center gap-2 rounded-lg border border-border/70 bg-bg px-3 text-sm text-muted hover:text-text">
                     <PlattformLogo p={p} groesse={16} />
                     {p.name}
                   </a>
