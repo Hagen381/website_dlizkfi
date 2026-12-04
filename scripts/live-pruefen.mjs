@@ -818,6 +818,11 @@ for (const breite of [360, 390, 820, 1280, 1440]) {
       const pg = await ctx.newPage();
       const fremd = [];
       pg.on("request", (r) => { if (/(^|\.)(pinterest\.[a-z.]+|pinimg\.com)$/.test(new URL(r.url()).hostname)) fremd.push(r.url()); });
+      // CLS wie die übrigen Prüfungen mit warmem Schrift-Cache messen (späte
+      // Schrift-Tausche hängen vom Netz ab, den kalten Fall deckt „Lighthouse
+      // live“ ab): Seite einmal laden, dann mit Beobachter erneut.
+      await pg.goto(basis + pfad, { waitUntil: "networkidle", timeout: 60000 });
+      await pg.evaluate(() => document.fonts.ready);
       await pg.addInitScript(() => {
         window.__cls = 0;
         new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });

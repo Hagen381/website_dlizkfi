@@ -71,7 +71,7 @@ mehr.
   Pinterests Brand Guidelines), Pfad unverändert, Farbe #E60023, weißes „P“
   unterlegt (wie das Dreieck beim YouTube-Icon). Auf dem Server nichts
   löschen, was zu einer Pinterest-Domainbestätigung gehören könnte (Upload
-  ohne Löschen bleibt). `live-pruefen.mjs` prüft bei 360/390/1280 px:
+  ohne Löschen bleibt). `live-pruefen.mjs` prüft bei 360/390/1280 px (CLS mit warmem Schrift-Cache):
   Link in Fusszeile, `/follow/`, `/about/` sichtbar, Logo geladen, neuer
   Tab, ≥ 44 px, Kontrast ≥ 4,5:1, kein Querscrollen, CLS 0, keine Anfrage
   an pinterest.com/pinimg.com, „Anhören“ weiter 3, `sameAs` mit Pinterest.
