@@ -56,6 +56,25 @@ mehr.
   von dort. Andere Apps nur über den RSS-Feed auf `/follow/`. Logos liegen
   unter `public/plattformen/` (offizielle Logos, unverändert; YouTube-Icon
   aus Simple Icons, CC0, Pfad aus YouTubes Brand Resources).
+- **„Folgen auf“ = eigene Liste `folgenAuf`** in `src/lib/site-config.ts`
+  (seit 04.12.2026, Wunsch Hagen), vorerst nur Pinterest
+  (https://www.pinterest.com/dlizkfipodcast/) — einzige Quelle der URL.
+  **Nie in `plattformen` aufnehmen**, „Anhören auf“ bleibt genau drei.
+  Angezeigt in der Fusszeile (eigene Spalte „Folgen“, 4 Spalten ab 1024 px,
+  2 × 2 ab 768 px), auf `/follow/` (Abschnitt „Folgen auf“ unter den drei
+  Plattformen, Zeile „Ideen und Bilder zum Podcast auf Pinterest“) und auf
+  `/about/` (Zeile „Folgen auf“ unter „Anhören auf“, Liste `.ab-folgen`,
+  Kachel mit `aria-label`/`title`); JSON-LD `sameAs` = `plattformen` +
+  `folgenAuf`. Nur normale Links (`target="_blank" rel="noopener"`, kein
+  nofollow), **kein Pinterest-Widget, -Skript oder Merken-Button**.
+  Logo `public/plattformen/pinterest.svg`: Simple Icons 16.39.0 (CC0, Quelle
+  Pinterests Brand Guidelines), Pfad unverändert, Farbe #E60023, weißes „P“
+  unterlegt (wie das Dreieck beim YouTube-Icon). Auf dem Server nichts
+  löschen, was zu einer Pinterest-Domainbestätigung gehören könnte (Upload
+  ohne Löschen bleibt). `live-pruefen.mjs` prüft bei 360/390/1280 px:
+  Link in Fusszeile, `/follow/`, `/about/` sichtbar, Logo geladen, neuer
+  Tab, ≥ 44 px, Kontrast ≥ 4,5:1, kein Querscrollen, CLS 0, keine Anfrage
+  an pinterest.com/pinimg.com, „Anhören“ weiter 3, `sameAs` mit Pinterest.
 
 ### Folgen-Daten
 
