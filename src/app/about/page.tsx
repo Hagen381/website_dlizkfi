@@ -6,7 +6,7 @@ import { BlogBildRoh } from "@/components/BlogBild";
 import Cover from "@/components/Cover";
 import PlattformLogo from "@/components/PlattformLogo";
 import { breadcrumb, JsonLd } from "@/lib/seo";
-import { plattformen, siteConfig } from "@/lib/site-config";
+import { folgenAuf, plattformen, siteConfig } from "@/lib/site-config";
 import PolaroidNeigung from "./PolaroidNeigung";
 
 // Über-Seite im Stil von Startseite, /episodes/ und /blog/ (live seit
@@ -151,6 +151,16 @@ export default function Ueber() {
           </h2>
           <ul className="ab-plattformen">
             {plattformen.map((p) => (
+              <li key={p.id}>
+                <a href={p.url} target="_blank" rel="noopener" aria-label={p.name} title={p.name} className="kipp kipp-dezent flex h-14 w-14 items-center justify-center rounded-lg border border-border bg-surface/80 hover:bg-surface">
+                  <PlattformLogo p={p} groesse={26} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h3 className="ab-anhoeren-titel ab-folgen-titel">Folgen auf</h3>
+          <ul className="ab-plattformen ab-folgen">
+            {folgenAuf.map((p) => (
               <li key={p.id}>
                 <a href={p.url} target="_blank" rel="noopener" aria-label={p.name} title={p.name} className="kipp kipp-dezent flex h-14 w-14 items-center justify-center rounded-lg border border-border bg-surface/80 hover:bg-surface">
                   <PlattformLogo p={p} groesse={26} />

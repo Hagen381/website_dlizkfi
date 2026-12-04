@@ -329,6 +329,11 @@
   text-transform: uppercase;
   color: var(--muted);
 }
+/* „Folgen auf" (Pinterest, folgenAuf in site-config) unter den drei
+   Hör-Plattformen, gleicher Stil, eigene Zeile. */
+.ab-folgen-titel {
+  margin-top: 22px;
+}
 .ab-plattformen {
   display: flex;
   justify-content: center;
