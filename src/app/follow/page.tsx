@@ -3,7 +3,7 @@ import Cover from "@/components/Cover";
 import { Extern, Rss } from "@/components/Icons";
 import PlattformLogo from "@/components/PlattformLogo";
 import { breadcrumb, JsonLd } from "@/lib/seo";
-import { plattformen, siteConfig } from "@/lib/site-config";
+import { folgenAuf, plattformen, siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Abonnieren",
@@ -31,6 +31,22 @@ export default function Abonnieren() {
             </li>
           ))}
         </ul>
+        <div className="mt-8 border-t border-border pt-8">
+          <h2 className="text-sm font-semibold tracking-wider uppercase">Folgen auf</h2>
+          <p className="mt-2 text-sm text-muted">Ideen und Bilder zum Podcast auf Pinterest</p>
+          <ul className="mt-4 space-y-3 text-left">
+            {folgenAuf.map((p) => (
+              <li key={p.id}>
+                <a href={p.url} target="_blank" rel="noopener" className="kipp kipp-dezent flex min-h-14 items-center gap-4 rounded-lg border border-border bg-bg px-6 font-medium">
+                  <PlattformLogo p={p} groesse={28} className="rounded-full" />
+                  <span className="flex-1">{p.name}</span>
+                  <Extern className="h-5 w-5 text-muted" />
+                  <span className="sr-only">(öffnet in neuem Tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="mt-8 border-t border-border pt-8">
           <p className="text-sm text-muted">Oder per RSS-Feed in jeder anderen Podcast-App abonnieren</p>
           <a href={siteConfig.feed} className="kipp kipp-dezent mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg bg-secondary/15 px-4 text-secondary-text hover:bg-secondary/25">
