@@ -801,6 +801,84 @@ for (const breite of [360, 390, 820, 1280, 1440]) {
   await u.ctx.close();
 }
 
+// „Folgen auf“ (Pinterest, `folgenAuf` in src/lib/site-config.ts, seit
+// 04.12.2026): Link in Fusszeile, auf /follow/ und /about/ bei 360/390/1280 px
+// sichtbar, Logo geladen, neuer Tab mit noopener ohne nofollow, ≥ 44 px,
+// Kontrast ≥ 4,5:1, kein Querscrollen, CLS 0, keine Anfrage an Pinterest beim
+// Seitenaufruf; „Anhören auf“ weiter genau 3; sameAs enthält Pinterest.
+{
+  const cfg = fs.readFileSync("src/lib/site-config.ts", "utf8");
+  const folgenBlock = cfg.slice(cfg.indexOf("export const folgenAuf"));
+  const pinUrl = folgenBlock.match(/url: "([^"]+)"/)?.[1];
+  const hoerUrls = [...cfg.slice(cfg.indexOf("export const plattformen"), cfg.indexOf("export const plattform =")).matchAll(/url: "([^"]+)"/g)].map((m) => m[1]);
+  pruefe(pinUrl === "https://www.pinterest.com/dlizkfipodcast/" && hoerUrls.length === 3, `site-config: folgenAuf → ${pinUrl}, plattformen = ${hoerUrls.length}`);
+  for (const breite of [360, 390, 1280]) {
+    for (const pfad of ["/", "/follow/", "/about/"]) {
+      const ctx = await browser.newContext({ viewport: { width: breite, height: 900 } });
+      const pg = await ctx.newPage();
+      const fremd = [];
+      pg.on("request", (r) => { if (/(^|\.)(pinterest\.[a-z.]+|pinimg\.com)$/.test(new URL(r.url()).hostname)) fremd.push(r.url()); });
+      await pg.addInitScript(() => {
+        window.__cls = 0;
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
+      });
+      await pg.goto(basis + pfad, { waitUntil: "networkidle", timeout: 60000 });
+      await pg.waitForTimeout(800);
+      const cls = await pg.evaluate(() => Math.round(window.__cls * 1000) / 1000);
+      const bereiche = { footer: "footer", ...(pfad === "/follow/" ? { follow: "main section" } : {}), ...(pfad === "/about/" ? { about: ".ab-folgen" } : {}) };
+      for (const [name, sel] of Object.entries(bereiche)) {
+        const link = pg.locator(`${sel} a[href="${pinUrl}"]`).first();
+        await link.scrollIntoViewIfNeeded();
+        await pg.waitForFunction((s) => { const i = document.querySelector(s); return i && i.complete && i.naturalWidth > 0; }, `${sel} a[href="${pinUrl}"] img`, { timeout: 10000 }).catch(() => {});
+        const z = await link.evaluate((a) => {
+          const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+          const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+          const grund = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > 0.5) return c; } return [254, 252, 232]; };
+          const b = a.getBoundingClientRect();
+          const textEl = [...a.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim()) || a;
+          const hatText = a.textContent.trim().length > 0;
+          const v = lum(rgb(getComputedStyle(textEl).color)), h = lum(grund(a));
+          const img = a.querySelector("img");
+          return {
+            sichtbar: b.width > 0 && b.height > 0 && getComputedStyle(a).visibility !== "hidden",
+            hoehe: Math.round(b.height), breite: Math.round(b.width),
+            ziel: a.target, rel: a.rel, name: a.getAttribute("aria-label") || a.textContent.trim(),
+            logo: !!img && img.complete && img.naturalWidth > 0 && /pinterest\.svg$/.test(img.currentSrc || img.src),
+            kontrast: hatText ? (Math.max(v, h) + 0.05) / (Math.min(v, h) + 0.05) : 99,
+          };
+        });
+        pruefe(z.sichtbar && z.logo && z.ziel === "_blank" && /noopener/.test(z.rel) && !/nofollow/.test(z.rel) && z.hoehe >= 44 && z.breite >= 44 && z.kontrast >= 4.5 && /Pinterest/.test(z.name),
+          `${breite}px ${pfad} ${name}: Pinterest-Link sichtbar, Logo geladen, _blank/${z.rel}, ${z.breite}×${z.hoehe} px, Kontrast ${z.kontrast === 99 ? "– (nur Logo)" : z.kontrast.toFixed(2) + ":1"}`);
+      }
+      const r = await pg.evaluate(() => ({
+        quer: document.documentElement.scrollWidth > innerWidth,
+        fussAnhoeren: [...document.querySelectorAll("footer ul")][0]?.querySelectorAll("a").length,
+        aboutAnhoeren: document.querySelectorAll(".ab-plattformen:not(.ab-folgen) a").length,
+        followAnhoeren: document.querySelector("main section ul")?.querySelectorAll("a").length,
+      }));
+      const anhoeren = pfad === "/about/" ? r.aboutAnhoeren : pfad === "/follow/" ? r.followAnhoeren : r.fussAnhoeren;
+      pruefe(!r.quer && cls === 0 && fremd.length === 0 && anhoeren === 3 && r.fussAnhoeren === 3,
+        `${breite}px ${pfad}: kein Querscrollen, CLS ${cls}, keine Anfrage an Pinterest${fremd.length ? " (" + fremd.join(" ") + ")" : ""}, „Anhören“/„Abonnieren“ = ${anhoeren} (Fusszeile ${r.fussAnhoeren})`);
+      if (breite === 1280 && pfad === "/follow/") {
+        // Pinterest selbst nicht laden (nur lesend prüfen): Anfrage abfangen,
+        // Ziel merken, abbrechen.
+        let angefragt = "";
+        await ctx.route(/pinterest\.|pinimg\.com/, (route) => { angefragt ||= route.request().url(); return route.abort(); });
+        const [tab] = await Promise.all([ctx.waitForEvent("page"), pg.locator(`main section a[href="${pinUrl}"]`).click()]);
+        await tab.waitForLoadState("domcontentloaded").catch(() => {});
+        await tab.waitForTimeout(500);
+        pruefe(angefragt === pinUrl && tab !== pg && pg.url().endsWith("/follow/"), `Klick auf Pinterest öffnet neuen Tab mit ${angefragt || "(keine Anfrage)"}, /follow/ bleibt offen`);
+      }
+      if (breite === 1280 && pfad === "/") {
+        const graphen = await pg.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent));
+        const serie = graphen.map((t) => JSON.parse(t)).flatMap((d) => d["@graph"] || [d]).find((d) => d["@type"] === "PodcastSeries");
+        pruefe(serie?.sameAs?.includes(pinUrl) && hoerUrls.every((u) => serie.sameAs.includes(u)), `JSON-LD PodcastSeries sameAs: ${serie?.sameAs?.length} Einträge, Pinterest dabei`);
+      }
+      await ctx.close();
+    }
+  }
+}
+
 // Entwürfe gibt es nur in der Vorschau (scripts/entwuerfe.mjs) — live immer 404.
 // /entwurf/blog/ ist seit 12.11.2026 /blog/ und bleibt live ebenfalls 404.
 for (const pfad of ["/entwurf/about/", "/entwurf/blog/", "/entwurf/folgen/", "/entwurf/startseite/", "/entwurf/"]) {
