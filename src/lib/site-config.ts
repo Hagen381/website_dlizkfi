@@ -51,6 +51,23 @@ export const plattformen: Plattform[] = [
 
 export const plattform = (id: Plattform["id"]) => plattformen.find((p) => p.id === id)!;
 
+// „Folgen auf" — Profile, auf denen man dem Podcast folgen kann, die aber
+// KEINE Hör-Plattformen sind (Wunsch Hagen, 04.12.2026). Getrennt von
+// `plattformen`: „Anhören auf" bleibt genau Spotify, Apple Podcasts, YouTube.
+// Einzige Stelle für diese URLs. Fusszeile, /follow/, /about/ und JSON-LD
+// (sameAs) lesen von hier. Nur normale Links, kein Widget/Skript.
+export type FolgenAuf = {
+  id: "pinterest";
+  name: string;
+  url: string;
+  logo: string; // Pfad unter public/ (selbst gehostet)
+};
+
+export const folgenAuf: FolgenAuf[] = [
+  // Logo: Simple Icons 16.39.0 (CC0), Pfad unverändert, Farbe #E60023 (Pinterest-Rot), weißes „P“ unterlegt
+  { id: "pinterest", name: "Pinterest", url: "https://www.pinterest.com/dlizkfipodcast/", logo: "/plattformen/pinterest.svg" },
+];
+
 // Hauptnavigation (Header). „Blog" reiht sich automatisch nach „Podcast" ein,
 // sobald es Artikel gibt (src/lib/blog.ts → hatBlog).
 export const navigation = [
