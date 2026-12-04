@@ -7,7 +7,7 @@ import SeitenHintergrund from "@/components/SeitenHintergrund";
 import { hatBlog } from "@/lib/blog";
 import { istVorschau } from "@/lib/base-path";
 import { JsonLd, serieId } from "@/lib/seo";
-import { plattformen, siteConfig } from "@/lib/site-config";
+import { folgenAuf, plattformen, siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
 // Schriften selbst gehostet (SIL Open Font License, Lizenztexte in src/fonts/).
@@ -71,7 +71,7 @@ const serie = {
   image: `${siteConfig.url}/images/og-cover.jpg`,
   webFeed: siteConfig.feed,
   author: { "@type": "Person", name: siteConfig.moderation },
-  sameAs: plattformen.map((p) => p.url),
+  sameAs: [...plattformen, ...folgenAuf].map((p) => p.url),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
