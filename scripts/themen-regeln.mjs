@@ -8,7 +8,7 @@
 // Ein Treffer im Titel zählt immer, in den Shownotes erst ab zwei Treffern
 // (sonst bekäme fast jede Folge jedes Thema). Höchstens drei Themen, die
 // stärksten zuerst; kein Treffer → „updates“. Sonderregel: „Adventskalender“
-// im Titel → nur „updates“.
+// oder „Türchen <Zahl>“ (auch „Tuerchen“) im Titel → nur „updates“.
 
 export const REGELN = {
   vorbereiten: /auswander|vorbereit|umzug|container|haushaltsaufl|abschied|kündig|ausreise/g,
@@ -33,7 +33,9 @@ export function themenVorschlag(titel, shownotesHtml) {
   const t = klar(titel);
   // Adventskalender-Folgen (Dezember) sind immer Life-Updates — nur dieses
   // Thema, auch wenn die Shownotes z. B. nach „reisen“ klingen.
-  if (/adventskalender/.test(t)) return ["updates"];
+  // Seit 04.12.2026 enden die Titel auf „(Türchen N)“ statt mit
+  // „DLIZKFI Adventskalender – Türchen N:“ anzufangen — beides erkennen.
+  if (/adventskalender|t(?:ü|ue)rchen\s*\d+/.test(t)) return ["updates"];
   const n = klar(shownotesHtml).replace(SCHLUSS, "");
   const punkte = [];
   for (const [key, muster] of Object.entries(REGELN)) {
