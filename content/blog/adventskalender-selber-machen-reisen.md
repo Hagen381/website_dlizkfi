@@ -165,4 +165,4 @@ Anstelle eines Geschenks, das an Heiligabend ausgepackt wird, haben meine Famili
 
 Natürlich funktioniert das auch mit einem selbst gemachten Fotoalbum-Adventskalender oder 24 persönlichen Briefen, Erinnerungen und kleinen Botschaften.
 
-Hast du schon einmal einen Adventskalender auf Reisen gestaltet oder eine ganz besondere DIY-Adventskalender-Idee umgesetzt? Dann verrate mir gerne in den Kommentaren, wie dein Adventskalender aussah.
+Hast du schon einmal einen Adventskalender auf Reisen gestaltet oder eine ganz besondere DIY-Adventskalender-Idee umgesetzt? Dann verrate mir gerne auf [Instagram](https://www.instagram.com/molloycrew/), wie dein Adventskalender aussah.

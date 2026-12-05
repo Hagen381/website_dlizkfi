@@ -59,13 +59,22 @@ function linksMitBasePath(html: string) {
   return html.replace(/href="\/(?!\/)/g, `href="${basePath}/`);
 }
 
+// Externe Links im Artikeltext öffnen im neuen Tab (wie Shownotes und
+// Plattform-Links): target="_blank" rel="noopener", kein nofollow. Links auf
+// die eigene Domain bleiben im selben Tab.
+function externeLinks(html: string) {
+  return html.replace(/<a href="(https?:\/\/[^"]+)"(?![^>]*\btarget=)/g, (ganz, href: string) =>
+    /^https?:\/\/(www\.)?daslebenistzukurzfuerirgendwann\.de(\/|$)/i.test(href) ? ganz : `${ganz} target="_blank" rel="noopener"`,
+  );
+}
+
 function bloeckeBauen(inhalt: string, datei: string, manifest: Manifest): ArtikelBlock[] {
   const bloecke: ArtikelBlock[] = [];
   let puffer: Token[] = [];
   const pufferLeeren = () => {
     if (!puffer.length) return;
     const html = marked.parser(puffer as Parameters<typeof marked.parser>[0]);
-    bloecke.push({ art: "html", html: linksMitBasePath(html) });
+    bloecke.push({ art: "html", html: externeLinks(linksMitBasePath(html)) });
     puffer = [];
   };
   const tokens = marked.lexer(inhalt);

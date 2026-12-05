@@ -432,7 +432,10 @@ mehr.
 - Button „Zur Podcastfolge" (`src/components/ZurPodcastfolge.tsx` über
   `GelberButton.tsx`, Stil wie „Abonnieren") kommt automatisch aus der Vorlage, sobald `folge-slug` gesetzt
   ist. Ziel immer `/episodes/<folge-slug>/` auf unserer Seite, nie Spotify.
-  Links zur Folge im Fließtext bleiben normale Textlinks.
+  Links zur Folge im Fließtext bleiben normale Textlinks. Externe Links im
+  Artikeltext (`https://…`, nicht die eigene Domain) bekommen
+  `target="_blank" rel="noopener"` (`externeLinks()` in `src/lib/blog.ts`,
+  seit 05.12.2026), interne Links bleiben im selben Tab.
 - „Blog" steht in der Navigation zwischen Podcast und Über, sobald mindestens
   ein veröffentlichter Artikel existiert. Die Folgenseite verlinkt den Artikel
   mit dem Button „Zum Blogartikel" direkt unter Titel/Datum, vor dem Player
