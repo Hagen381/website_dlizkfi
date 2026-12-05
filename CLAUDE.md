@@ -93,7 +93,10 @@ mehr.
   Bezeichnung bis 3 Wörter) → die Bezeichnung ist der Link, Doppelpunkt und
   URL entfallen; jede übrige nackte URL als Linktext → Domain (+ Pfad, wenn
   alles ≤ 40 Zeichen) ohne `https://`/`www`; der Link auf unsere eigene Domain
-  entfällt. Die Kurzbeschreibung (Karten, meta description) entsteht aus den
+  entfällt. Aus jedem `href` fallen alle `utm_*`-Parameter weg (seit
+  05.12.2026, z. B. „?utm_source=chatgpt.com“ aus ChatGPT kopiert;
+  `ohneUtm()`): andere Parameter bleiben, bleibt keiner übrig, entfällt das
+  „?“, der Linktext bleibt. Die Kurzbeschreibung (Karten, meta description) entsteht aus den
   aufgeräumten Shownotes. Der Feed bei Spotify bleibt unverändert. Nach einer
   Änderung daran: Deploy von Hand mit „Vorher den RSS-Feed abgleichen“
   starten (die Sandbox erreicht den Feed nicht), Guids/Slugs vergleichen.

@@ -12,6 +12,9 @@
 //      → „<strong><a href=X>Spotify</a></strong>"
 // 3. Jeder übrige Link, dessen Text eine nackte URL ist: Text = Domain (+ Pfad,
 //    wenn kurz) ohne https:// und www, z. B. „instagram.com/molloycrew".
+// 4. Tracking-Anhängsel: aus jedem href fallen alle utm_*-Parameter weg
+//    (z. B. „?utm_source=chatgpt.com“ aus ChatGPT kopiert). Andere Parameter
+//    bleiben, ohne übrige Parameter entfällt das „?“. Der Linktext bleibt.
 
 const EIGENE_DOMAIN = /(^|\.)daslebenistzukurzfuerirgendwann\.de$/i;
 const istUrlText = (t) => /^\s*(https?:\/\/|www\.)\S+\s*$/i.test(t);
@@ -57,8 +60,22 @@ function urlsVerlinken(html) {
     .join("");
 }
 
+// utm_*-Parameter aus einer Adresse entfernen. Bewusst als Text statt über
+// new URL(): der Rest der Adresse (Kodierung, &amp;) bleibt genau wie er war.
+export function ohneUtm(href) {
+  const m = href.match(/^([^?#]*)\?([^#]*)(#.*)?$/);
+  if (!m) return href;
+  const [, basis, query, anker = ""] = m;
+  const trenner = query.includes("&amp;") ? "&amp;" : "&";
+  const rest = query.split(/&amp;|&/).filter((teil) => teil && !/^utm_/i.test(teil));
+  return basis + (rest.length ? `?${rest.join(trenner)}` : "") + anker;
+}
+
 export function linksAufraeumen(html) {
   let h = urlsVerlinken(html);
+
+  // 4. Tracking-Anhängsel aus allen Links (vor den übrigen Schritten)
+  h = h.replace(/(<a\b[^>]*\bhref=")([^"]*)(")/g, (ganz, vor, href, nach) => vor + ohneUtm(href) + nach);
 
   // 1. Eigene Domain
   h = h.replace(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g, (ganz, href, text) => {
