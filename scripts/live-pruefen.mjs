@@ -197,9 +197,16 @@ for (const breite of [360, 390, 820, 1280, 1440]) {
       geladen: fotos.filter((i) => i.complete && i.naturalWidth > 0).length,
       fotos: fotos.length,
       h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()).join("|"),
+      // Scrollleiste (seit 15.12.2026): sichtbar, im Rahmen, nicht über der
+      // Walze, Griff ≥ 44 px, neueste Folge = höchste Nummer
+      leiste: (() => {
+        const l = r(".reg-leiste"), g = document.querySelector(".reg-leiste-griff"), gb = g?.getBoundingClientRect();
+        return !!l && !!gb && l.left >= walze.right - 0.5 && l.right <= innerWidth && gb.left >= 0 && gb.right <= innerWidth && gb.width >= 44 && gb.height >= 52 ? `${g.getAttribute("aria-valuenow")}/${g.getAttribute("aria-valuemax")} ${g.getAttribute("aria-valuetext")}` : "";
+      })(),
     };
   });
   pruefe(w.walze && w.vornImBild && w.ueberRand === 0 && !w.querScroll && w.h1 === "DLIZKFI – Podcast", `${breite}px /episodes/: Walze sichtbar, vordere Karte im Bild, nichts über den Rand, kein Querscrollen, H1 „${w.h1}“`);
+  pruefe(w.leiste.startsWith(`${alleFolgen.length}/${alleFolgen.length} `), `${breite}px /episodes/: Scrollleiste neben der Walze, im Rahmen, Griff ≥ 44 px, „${w.leiste || "FEHLT/FALSCH"}“`);
   pruefe(w.karten === alleFolgen.length && w.geladen === w.fotos && e.kaputt.length === 0, `${breite}px /episodes/: ${w.karten} Karten, ${w.geladen}/${w.fotos} Fotos geladen ${e.kaputt.join(" | ")}`);
   await e.ctx.close();
 }
@@ -332,7 +339,8 @@ for (const breite of [390, 1280]) {
     const t = document.querySelector(".vorne .reg-titel");
     const knoepfe = [...document.querySelectorAll(".vorne .reg-knopf")].map((kn) => { const b = kn.getBoundingClientRect(); return { h: b.height, frei: kn.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)) }; });
     const st = [...document.querySelectorAll(".reg-steuerung button")].map((b) => b.getBoundingClientRect());
-    return { breite: r.width, platz: innerWidth - 32, titelGanz: t.scrollHeight <= t.clientHeight + 1, knoepfe, pfeile: st.map((b) => Math.min(b.width, b.height)), abstand: st[1].left - st[0].right, fahnen: document.querySelectorAll(".reg-fahne").length, quer: document.documentElement.scrollWidth > innerWidth };
+    // Platz = Breite der Walze (rechts daneben seit 15.12.2026 die Scrollleiste)
+    return { breite: r.width, platz: document.querySelector(".reg-walze").getBoundingClientRect().width, titelGanz: t.scrollHeight <= t.clientHeight + 1, knoepfe, pfeile: st.map((b) => Math.min(b.width, b.height)), abstand: st[1].left - st[0].right, fahnen: document.querySelectorAll(".reg-fahne").length, quer: document.documentElement.scrollWidth > innerWidth };
   });
   pruefe(k.breite >= k.platz - 2 && k.titelGanz && k.knoepfe.length > 0 && k.knoepfe.every((b) => b.h >= 44 && b.frei) && k.pfeile.every((g) => g >= 48) && k.abstand >= 16 && k.fahnen === 0 && !k.quer, `390px /episodes/: vordere Karte ${Math.round(k.breite)} px breit (Platz ${k.platz}), Titel ${k.titelGanz ? "ganz" : "ABGESCHNITTEN"}, Knöpfe ${k.knoepfe.map((b) => `${Math.round(b.h)} px${b.frei ? "" : " VERDECKT"}`).join("/")}, ↑ ↓ ${k.pfeile.map(Math.round).join("/")} px, Abstand ${Math.round(k.abstand)} px, Monatsschilder ${k.fahnen}${k.quer ? ", QUERSCROLLEN" : ""}`);
   await ctx.close();
