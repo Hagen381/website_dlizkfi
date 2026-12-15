@@ -151,7 +151,8 @@ mehr.
 ### Folgenübersicht /episodes/ (3D-Register)
 
 - Live seit 12.11.2026 (vorher Entwurf `/entwurf/folgen/`):
-  `src/app/episodes/page.tsx`, `src/components/RegisterWalze.tsx`, Stile
+  `src/app/episodes/page.tsx` (nur Metadaten; Inhalt seit 15.12.2026 in
+  `src/app/episodes/FolgenRegister.tsx`, auch vom Entwurf genutzt), `src/components/RegisterWalze.tsx`, Stile
   `src/app/episodes/register.css` (inline ohne Kommentare). Adresse und
   Canonical `/episodes/` unverändert. Seit 13.11.2026 (Wunsch Hagen):
   Menüpunkt „Podcast“ (statt „Folgen“, aktiv auch auf `/episodes/<slug>/`),
@@ -721,13 +722,66 @@ Weitere Prüfungen im Vorschau-Workflow (Lauf wird sonst rot):
 - Deploy-Prüfung k) bricht ab, wenn `entwurf/` oder `startseite-entwurf` im
   Live-Export steht; `scripts/live-pruefen.mjs` erwartet live 404 für
   `/entwurf/startseite/` und `/entwurf/`.
-- **Derzeit keine Entwürfe** (`entwuerfe = {}` in `scripts/entwuerfe.mjs`,
-  `src/entwuerfe/` gibt es nicht mehr). Früher: `/entwurf/about/` ist seit
-  12.11.2026 die echte `/about/` (siehe „Über-Seite“).
+- **Aktueller Entwurf: „Folgen-Scrollleiste (Variante B)“** unter
+  `/entwurf/folgen/` (seit 15.12.2026, Wunsch Hagen; `entwuerfe = { folgen:
+  "folgen/Seite" }`). Live erst nach Freigabe; `/episodes/` ist unverändert,
+  live liefert `/entwurf/folgen/` 404.
+  - Dateien: `src/entwuerfe/folgen/Seite.tsx` (noindex, Canonical
+    `/entwurf/folgen/`, Balken „Entwurf – nicht live“, `<noscript>` blendet
+    die Leiste aus), Stile `src/entwuerfe/folgen/leiste.css` (inline ohne
+    Kommentare). Der Inhalt von `/episodes/` steht dafür in
+    `src/app/episodes/FolgenRegister.tsx` (`page.tsx` nur Metadaten); der
+    Entwurf rendert ihn mit `leiste`. Logik in `RegisterWalze.tsx` (Props
+    `leiste`, `monate` = „Oktober 2025“ je Folge aus `monatJahr()` in
+    `src/lib/folgen.ts`, Europe/Berlin wie `datumKurz`).
+  - Leiste rechts neben der Walze (eigene Grid-Spalte `.reg-spalte.mit-leiste`
+    im Register, nie über Walze, Reitern oder Polaroids; Knöpfe ↑ ↓ bleiben
+    unter der Walze), volle Walzenhöhe. Ab 640 px Spalte 60 px, Spur 8 px,
+    Griff sichtbar 18 × 52 px, Trefferfläche 44 × 52 px; unter 640 px Spalte
+    30 px, Spur 6 px, Griff 22 × 56 px, Trefferfläche 44 × 56 px (ragt je
+    7 px in Abstand/Seitenrand), Bildspalte der Karte 76 statt 100 px.
+    Spur `color-mix(--bg 50 %, --border)`, Griff `--secondary` mit 2-px-Rand
+    `--secondary-text` und drei Griffrillen.
+  - Oben = neueste, unten = älteste der gerade gezeigten Folgen (Thema),
+    Griff immer an der Position der Walze (wandert bei Mausrad, Wischen,
+    Pfeiltasten, ↑ ↓ mit, gleicher Takt 0,45 s). Jahreszahlen (`--muted` auf
+    hellem Untergrund, mobil senkrecht) an der ersten Folge jedes neuen
+    Jahres, berechnet aus der gezeigten Liste. Bewegung nur per transform:
+    `.reg-leiste-lauf`/`.reg-leiste-marke` sind Spurhöhe minus Griffhöhe hoch
+    und werden um `anteil × 100 %` verschoben (kein Messen, CLS 0).
+  - Ziehen am Griff (Pointer Events, Pointer-Capture, `touch-action: none`
+    nur auf dem Griff): Walze folgt live ohne Übergang (Klasse `zieht`),
+    vordere Karte und nahe Cover (±5) wechseln mit, ohne Live-Ansage;
+    Loslassen rastet ein (Einrast-Animation der Walze, reduced-motion ohne),
+    dann einmal „Folge x von y: Titel“. Blase (Grund `--text`, Schrift
+    `--bg`, Monat Bricolage 20 px, mobil 17 px, darunter „Folge x von y“)
+    links neben dem Griff, nur beim Ziehen und bei `:focus-visible`.
+    Tippen/Klick auf die Spur = Sprung — über pointerdown/-up ohne Bewegung
+    (≤ 10 px), nicht über `click`: Chrome lässt den Klick am Handy nach
+    einem Touch-Zug am Griff aus; Scrollen der Seite auf der Spur bricht per
+    pointercancel ab.
+  - Griff `role="slider"`, `aria-label` „Folgen nach Datum durchblättern“,
+    `aria-orientation="vertical"`, valuemin 1, valuemax = Anzahl,
+    valuenow = Position, valuetext „Oktober 2025, Folge 23 von 92“.
+    Tastatur: ↓/→ älter, ↑/← neuer, Bild ab/auf = neueste Folge des
+    nächstälteren/-neueren Monats, Pos1/Ende = neueste/älteste. Fokusrahmen
+    3 px `--text` um den sichtbaren Griff.
+  - Prüfung: `vorschau-bilder-pruefen.mjs` (Workflow mit `/entwurf/folgen/`)
+    bei 360/390/820/1280/1440 px: Leiste sichtbar/im Rahmen/frei, kein
+    Querscrollen, Trefferfläche ≥ 44 × 52, Höhe = Walze, CLS 0; Ziehen
+    (unter 640 px echter Touch über CDP) ganz runter → älteste Folge + Blase
+    mit deren Monat, zurück → neueste; Spur-Klick; Mausrad/Wischen bewegt
+    den Griff; Tastatur inkl. Bild ab und Fokus-Blase; `?thema=reisen` zählt
+    nur Reise-Folgen; Cover geladen; reduced-motion ohne Übergänge; ohne JS
+    keine Leiste. Live-Gang: Leiste in `FolgenRegister` immer an, Entwurf
+    entfernen, Prüfungen auf `/episodes/` umstellen.
+  - Früher: `/entwurf/about/` ist seit 12.11.2026 die echte `/about/`
+    (siehe „Über-Seite“).
 - Live-Prüfung erwartet 404 für `/entwurf/`, `/entwurf/about/`,
   `/entwurf/folgen/`, `/entwurf/blog/`, `/entwurf/startseite/`.
 - Früher: `/entwurf/folgen/` ist seit 12.11.2026 die echte Folgenübersicht
-  `/episodes/` (siehe „Folgenübersicht“).
+  `/episodes/` (siehe „Folgenübersicht“). Seit 15.12.2026 steht unter `/entwurf/folgen/`
+  wieder ein Entwurf (Scrollleiste, s. o.).
 - Früher: `/entwurf/blog/` ist seit 12.11.2026 die echte Blogübersicht
   `/blog/` (siehe „Blog“), `src/entwuerfe/blog/` und der Eintrag in
   `scripts/entwuerfe.mjs` sind entfernt; live liefert `/entwurf/blog/` 404.
