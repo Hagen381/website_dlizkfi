@@ -643,7 +643,10 @@ mehr.
   von links auf, Text blendet von 65 % ein (sofort lesbar). Nur
   transform/opacity, CLS 0; `prefers-reduced-motion`: keine.
 - `live-pruefen.mjs` prüft je 360/390/820/1280/1440 px: H1-Text, Logo
-  geladen, „DLIZKFI –“ zusammen, im Rahmen, kein Querscrollen, CLS 0,
+  geladen, „DLIZKFI –“ zusammen, im Rahmen, kein Querscrollen, CLS 0
+  (seit 15.12.2026 mit warmem Schrift-Cache wie die anderen CLS-Prüfungen —
+  kalt schwankte der Schrift-Tausch je nach Netz zwischen 0,002 und 0,02,
+  den kalten Ladevorgang deckt „Lighthouse live“ ab),
   Kontrast ≥ 4,5:1, Animation einmal; reduced-motion ohne; Menü „Podcast“
   aktiv auf `/episodes/` und einer Folgenseite, kein „Folgen“ im Menü.
 

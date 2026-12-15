@@ -694,7 +694,8 @@ for (const datei of artikel) {
 // Seitenüberschriften im DLIZKFI-Stil (src/components/SeitenTitel.tsx, seit
 // 13.11.2026): /episodes/ „DLIZKFI – Podcast“, /blog/ „DLIZKFI – Blog“. Je
 // Breite: H1-Text exakt, Cover-Logo geladen, „DLIZKFI –“ nicht umgebrochen,
-// nichts über den Rand der Glasfläche/des Fensters, kein Querscrollen, CLS 0,
+// nichts über den Rand der Glasfläche/des Fensters, kein Querscrollen, CLS 0
+// (warmer Schrift-Cache),
 // Kontrast ≥ 4,5:1 (Text auf der Glasfläche, Wortmarke auf der gelben
 // Unterstreichung), Animation genau einmal (iterations 1, fertig, ≤ 900 ms);
 // mit prefers-reduced-motion keine Animation. Menü: „Podcast“ statt „Folgen“,
@@ -732,7 +733,11 @@ const titelZustand = (pg) =>
   });
 for (const [pfad, soll] of Object.entries(titelSoll)) {
   for (const breite of [360, 390, 820, 1280, 1440]) {
-    const t = await mitCls(pfad, breite);
+    // Warmer Schrift-Cache wie bei den anderen CLS-Prüfungen: Der kalte
+    // Schrift-Tausch (swap) hängt vom Netz ab (live gemessen 0,002–0,02, lokal
+    // < 0,001) und betrifft alle Seiten; den kalten Ladevorgang deckt
+    // „Lighthouse live“ ab.
+    const t = await mitCls(pfad, breite, pfad);
     await t.pg.waitForFunction(() => { const i = document.querySelector(".seiten-titel img"); return i && i.complete; }, null, { timeout: 15000 }).catch(() => {});
     const z = await titelZustand(t.pg);
     pruefe(
