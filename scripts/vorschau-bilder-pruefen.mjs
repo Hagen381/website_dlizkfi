@@ -329,7 +329,8 @@ if (seiten.includes("/blog/")) {
 // Rahmen, nicht über Walze/Reitern/Polaroids, kein Querscrollen, Griff-
 // Trefferfläche ≥ 44 px, CLS 0 (warmer Schrift-Cache); Ziehen ganz nach unten
 // → älteste Folge, Blase mit deren Monat; zurück nach oben → neueste (am
-// Handy per Touch, sonst Maus); Klick auf die Spur springt; Mausrad (ab
+// Handy per Touch, sonst Maus); Nummer chronologisch (älteste = 1, neueste
+// = Anzahl, im Thema entsprechend); Klick auf die Spur springt; Mausrad (ab
 // 640 px) bzw. Wischen (darunter) bewegt den Griff mit; Tastatur (Ende,
 // Pos1, ↓, Bild ab, Blase bei Fokus); ?thema=reisen zählt nur Reise-Folgen;
 // Cover der vorderen Karte geladen; reduced-motion ohne Übergang; ohne JS
@@ -389,8 +390,8 @@ if (seiten.includes("/entwurf/folgen/")) {
     let z = await zustand(pg);
     const imRahmen = z.leiste.left >= 0 && z.leiste.right <= z.breite && z.griff.left >= 0 && z.griff.right <= z.breite;
     const frei = !schneidet(z.leiste, z.walze) && !schneidet(z.leiste, z.reiter) && !z.polas.some((p) => schneidet(p, z.leiste));
-    meld(z.sichtbar && imRahmen && frei && !z.quer && z.griff.width >= 44 && z.griff.height >= 52 && Math.abs(z.leiste.height - z.walze.height) < 1 && cls === 0 && z.rolle === "slider" && z.label === "Folgen nach Datum durchblättern" && z.max === folgenSort.length && z.jetzt === 1,
-      `${breite}px /entwurf/folgen/: Leiste sichtbar, im Rahmen, nicht über Walze/Reitern/Polaroids, kein Querscrollen, Griff ${Math.round(z.griff.width)}×${Math.round(z.griff.height)} px, Höhe = Walze, slider 1/${z.max}, CLS ${cls}`);
+    meld(z.sichtbar && imRahmen && frei && !z.quer && z.griff.width >= 44 && z.griff.height >= 52 && Math.abs(z.leiste.height - z.walze.height) < 1 && cls === 0 && z.rolle === "slider" && z.label === "Folgen nach Datum durchblättern" && z.max === folgenSort.length && z.jetzt === folgenSort.length && z.text === `${monat(neueste.datum)}, Folge ${folgenSort.length} von ${folgenSort.length}`,
+      `${breite}px /entwurf/folgen/: Leiste sichtbar, im Rahmen, nicht über Walze/Reitern/Polaroids, kein Querscrollen, Griff ${Math.round(z.griff.width)}×${Math.round(z.griff.height)} px, Höhe = Walze, slider ${z.jetzt}/${z.max}, neueste = „${z.text}“, CLS ${cls}`);
 
     // Ziehen: Maus ab 640 px, darunter echter Touch (CDP → Pointer Events „touch“)
     const cdp = handy ? await ctx.newCDPSession(pg) : null;
@@ -415,11 +416,11 @@ if (seiten.includes("/entwurf/folgen/")) {
     };
     let mitte = await ziehen(z.leiste.bottom + 40, true);
     z = await zustand(pg);
-    meld(mitte.blase.an && mitte.blase.monat === monat(aelteste.datum) && mitte.blase.zeile === `Folge ${folgenSort.length} von ${folgenSort.length}` && z.vorne.endsWith(`/episodes/${aelteste.slug}/`) && z.jetzt === folgenSort.length && !z.blase.an && z.cover,
+    meld(mitte.blase.an && mitte.blase.monat === monat(aelteste.datum) && mitte.blase.zeile === `Folge 1 von ${folgenSort.length}` && z.vorne.endsWith(`/episodes/${aelteste.slug}/`) && z.jetzt === 1 && !z.blase.an && z.cover,
       `${breite}px /entwurf/folgen/: ${handy ? "Touch" : "Maus"}-Ziehen ganz nach unten → älteste Folge, Blase „${mitte.blase.monat} · ${mitte.blase.zeile}“ (erwartet ${monat(aelteste.datum)}), nach Loslassen ausgeblendet, Cover geladen`);
     mitte = await ziehen(z.leiste.top - 40, true);
     z = await zustand(pg);
-    meld(z.vorne.endsWith(`/episodes/${neueste.slug}/`) && z.jetzt === 1 && mitte.blase.monat === monat(neueste.datum), `${breite}px /entwurf/folgen/: Ziehen zurück nach oben → neueste Folge (${mitte.blase.monat})`);
+    meld(z.vorne.endsWith(`/episodes/${neueste.slug}/`) && z.jetzt === folgenSort.length && mitte.blase.monat === monat(neueste.datum) && mitte.blase.zeile === `Folge ${folgenSort.length} von ${folgenSort.length}`, `${breite}px /entwurf/folgen/: Ziehen zurück nach oben → neueste Folge (${mitte.blase.monat} · ${mitte.blase.zeile})`);
 
     // Klick/Tippen auf die Spur (unteres Viertel, neben dem Griff)
     const yKlick = z.leiste.top + z.leiste.height * 0.75;
@@ -427,7 +428,8 @@ if (seiten.includes("/entwurf/folgen/")) {
     else await pg.mouse.click(z.leiste.left + z.leiste.width / 2, yKlick);
     await warten(pg);
     const nachKlick = await zustand(pg);
-    const erwartet = Math.round(((yKlick - z.leiste.top - z.griff.height / 2) / (z.leiste.height - z.griff.height)) * (folgenSort.length - 1)) + 1;
+    // Nummer chronologisch: älteste = 1, neueste = Anzahl
+    const erwartet = folgenSort.length - Math.round(((yKlick - z.leiste.top - z.griff.height / 2) / (z.leiste.height - z.griff.height)) * (folgenSort.length - 1));
     meld(Math.abs(nachKlick.jetzt - erwartet) <= 1 && nachKlick.cover, `${breite}px /entwurf/folgen/: Klick auf die Spur springt zu Folge ${nachKlick.jetzt} (erwartet ≈ ${erwartet}), Cover geladen`);
 
     // Mausrad bzw. Wischen auf der Walze bewegt den Griff mit
@@ -448,7 +450,7 @@ if (seiten.includes("/entwurf/folgen/")) {
     }
     await warten(pg);
     const nach = await zustand(pg);
-    meld(nach.jetzt === vor.jetzt + 1 && nach.laufY > vor.laufY, `${breite}px /entwurf/folgen/: ${handy ? "Wischen" : "Mausrad"} auf der Walze → Griff wandert mit (${vor.jetzt} → ${nach.jetzt}, ${Math.round(vor.laufY)} → ${Math.round(nach.laufY)} px)`);
+    meld(nach.jetzt === vor.jetzt - 1 && nach.laufY > vor.laufY, `${breite}px /entwurf/folgen/: ${handy ? "Wischen" : "Mausrad"} auf der Walze → Griff wandert mit (${vor.jetzt} → ${nach.jetzt}, ${Math.round(vor.laufY)} → ${Math.round(nach.laufY)} px)`);
 
     // Tastatur auf dem Griff
     await pg.keyboard.press("Tab"); // Tastatur-Modus für :focus-visible
@@ -464,9 +466,10 @@ if (seiten.includes("/entwurf/folgen/")) {
     await warten(pg);
     const bildAb = await zustand(pg);
     const monatNeueste = monat(neueste.datum);
-    const ersterAnderer = folgenSort.findIndex((f) => monat(f.datum) !== monatNeueste) + 1;
+    const idxAnderer = folgenSort.findIndex((f) => monat(f.datum) !== monatNeueste);
+    const ersterAnderer = folgenSort.length - idxAnderer;
     const fokus = await pg.evaluate(() => document.activeElement?.matches(".reg-leiste-griff:focus-visible") && getComputedStyle(document.querySelector(".reg-leiste-griff"), "::after").outlineStyle !== "none");
-    meld(ende.jetzt === folgenSort.length && pfeil.jetzt === 2 && bildAb.jetzt === ersterAnderer && bildAb.blase.an && fokus && bildAb.text === `${monat(folgenSort[ersterAnderer - 1].datum)}, Folge ${ersterAnderer} von ${folgenSort.length}`,
+    meld(ende.jetzt === 1 && pfeil.jetzt === folgenSort.length - 1 && bildAb.jetzt === ersterAnderer && bildAb.blase.an && fokus && bildAb.text === `${monat(folgenSort[idxAnderer].datum)}, Folge ${ersterAnderer} von ${folgenSort.length}`,
       `${breite}px /entwurf/folgen/: Tastatur Ende → ${ende.jetzt}, Pos1+↓ → ${pfeil.jetzt}, Bild ab → ${bildAb.jetzt} (erwartet ${ersterAnderer}), Fokusrahmen + Blase, „${bildAb.text}“`);
 
     // Thema Reisen: Leiste zählt nur Reise-Folgen
@@ -476,7 +479,7 @@ if (seiten.includes("/entwurf/folgen/")) {
     await pg.evaluate(() => document.querySelector(".reg-leiste-griff").scrollIntoView({ block: "center" }));
     await ziehen(th.leiste.bottom + 900, false);
     const thUnten = await zustand(pg);
-    meld(th.max === reisen.length && th.text.endsWith(`von ${reisen.length}`) && thUnten.vorne.endsWith(`/episodes/${reisen[reisen.length - 1].slug}/`) && thUnten.griff.height >= 52 && !th.quer,
+    meld(th.max === reisen.length && th.text.endsWith(`Folge ${reisen.length} von ${reisen.length}`) && thUnten.jetzt === 1 && thUnten.vorne.endsWith(`/episodes/${reisen[reisen.length - 1].slug}/`) && thUnten.griff.height >= 52 && !th.quer,
       `${breite}px /entwurf/folgen/?thema=reisen: Leiste zählt ${th.max} Folgen (erwartet ${reisen.length}), unten = älteste Reise-Folge, Griff ${Math.round(thUnten.griff.height)} px`);
     await ctx.close();
   }

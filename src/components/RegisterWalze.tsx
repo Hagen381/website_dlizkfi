@@ -99,16 +99,22 @@ export default function RegisterWalze({
   const karten = Children.toArray(children);
 
   // stumm: ohne Live-Ansage (während des Ziehens am Griff)
+  // Folgennummer für Ansage und Leiste. Mit Leiste (Entwurf, Wunsch Hagen
+  // 15.12.2026) chronologisch: älteste gezeigte Folge = 1, neueste = Anzahl —
+  // aus der Datumsreihenfolge berechnet, neue Folgen bekommen also
+  // automatisch die nächste Nummer. Ohne Leiste (live) wie bisher: Platz in
+  // der Walze (neueste = 1).
+  const nummer = useCallback((z: number, n: number) => (leiste ? n - z : z + 1), [leiste]);
   const geh = useCallback(
     (i: number, stumm = false) => {
       const l = listeRef.current;
       const z = Math.max(0, Math.min(l.length - 1, i));
-      if (z !== aktuellRef.current && !stumm) setAnsage(`Folge ${z + 1} von ${l.length}: ${titel[l[z]]}`);
+      if (z !== aktuellRef.current && !stumm) setAnsage(`Folge ${nummer(z, l.length)} von ${l.length}: ${titel[l[z]]}`);
       aktuellRef.current = z;
       setAktuell(z);
       setNah((alt) => naeher(alt, l, z));
     },
-    [titel],
+    [titel, nummer],
   );
 
   // Thema wählen (null = alle). Nochmals dasselbe Thema = wieder alle.
@@ -377,7 +383,7 @@ export default function RegisterWalze({
     setLeistePos(null);
     geh(k, true);
     const l = listeRef.current;
-    if (k !== z.start) setAnsage(`Folge ${k + 1} von ${l.length}: ${titel[l[k]]}`);
+    if (k !== z.start) setAnsage(`Folge ${nummer(k, l.length)} von ${l.length}: ${titel[l[k]]}`);
   };
   const leisteTaste = (e: React.KeyboardEvent) => {
     const l = listeRef.current;
@@ -462,7 +468,7 @@ export default function RegisterWalze({
           tabIndex={0}
           role="region"
           aria-roledescription="Walze"
-          aria-label={`${themaLabel ? `Thema ${themaLabel}` : "Alle Folgen"}, ${aktuell + 1} von ${anzahl}. Mit Pfeiltasten auf und ab drehen.`}
+          aria-label={`${themaLabel ? `Thema ${themaLabel}` : "Alle Folgen"}, ${nummer(aktuell, anzahl)} von ${anzahl}. Mit Pfeiltasten auf und ab drehen.`}
           onKeyDown={pfeile}
           // Maus/Stift (Finger: Touch-Handler oben). Ein Klick auf einen Link
           // oder Knopf startet kein Ziehen.
@@ -528,8 +534,8 @@ export default function RegisterWalze({
                   aria-orientation="vertical"
                   aria-valuemin={1}
                   aria-valuemax={anzahl}
-                  aria-valuenow={leisteZeigt + 1}
-                  aria-valuetext={`${leisteMonat}, Folge ${leisteZeigt + 1} von ${anzahl}`}
+                  aria-valuenow={nummer(leisteZeigt, anzahl)}
+                  aria-valuetext={`${leisteMonat}, Folge ${nummer(leisteZeigt, anzahl)} von ${anzahl}`}
                   onKeyDown={leisteTaste}
                   onPointerDown={leisteGriffAn}
                   onPointerMove={leisteGriffZiehen}
@@ -539,7 +545,7 @@ export default function RegisterWalze({
                 <div className="reg-leiste-blase" aria-hidden="true">
                   <strong>{leisteMonat}</strong>
                   <span>
-                    Folge {leisteZeigt + 1} von {anzahl}
+                    Folge {nummer(leisteZeigt, anzahl)} von {anzahl}
                   </span>
                 </div>
               </div>
