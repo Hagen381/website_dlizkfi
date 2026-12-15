@@ -4,6 +4,11 @@
 
 .reg-buehne {
   position: relative;
+  /* Eigener Block-Kontext: Der margin-top von .reg-kopf (28 px) fällt sonst
+     durch die Bühne nach außen (Margin-Collapsing). Solange beim Laden nur die
+     Polaroids (absolut) geparst sind, stünde die Bühne dann 28 px höher und
+     spränge mit dem Kopf nach unten (CLS bis 0,02 ab 1280 px). */
+  display: flow-root;
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 16px 80px;
@@ -65,7 +70,8 @@ html[data-suche] .suche-vorab {
 /* ---------- Polaroids links/rechts (nur ≥ 1280 px) ---------- */
 .reg-seitenfotos {
   position: absolute;
-  inset: 0;
+  /* 28 px = margin-top von .reg-kopf (liegt jetzt innerhalb der Bühne) */
+  inset: 28px 0 0;
   z-index: 1;
   pointer-events: none;
 }

@@ -214,6 +214,11 @@ mehr.
   „kopf“ neben der Kopf-Glasfläche (ab 1280 px, oben 8–12 px — tiefer
   berühren sie bei 1280 px Reiter bzw. Walze), „seite“ an der Kante des
   Registers ausgerichtet, nur ab 1360 px — nie über Reitern oder Walze.
+  `.reg-buehne` hat `display: flow-root` und `.reg-seitenfotos` `top: 28px`
+  (seit 15.12.2026): Sonst fiel der margin-top des Kopfs durch die Bühne nach
+  außen, und solange beim Laden nur die Polaroids geparst waren, sprangen sie
+  ab 1280 px um 28 px nach unten (CLS bis 0,02, nur manchmal — je nachdem, ob
+  der Browser dazwischen zeichnet). Endlage unverändert.
   Mobil: Themenreiter als wischbare Leiste, Suchfeld volle Breite, „Suchen“
   darunter; Karte 236 px hoch, die Knöpfe als eigene Zeile über die ganze
   Kartenbreite (`.reg-text` dort `display: contents`). Unter 640 px: volle
