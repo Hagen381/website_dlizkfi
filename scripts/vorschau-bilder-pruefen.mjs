@@ -324,6 +324,179 @@ if (seiten.includes("/blog/")) {
   }
 }
 
+// ENTWURF /entwurf/folgen/ (nur wenn geprüft): Scrollleiste „Variante B“
+// neben der Walze. Bei 360/390/820/1280/1440 px: Leiste sichtbar und im
+// Rahmen, nicht über Walze/Reitern/Polaroids, kein Querscrollen, Griff-
+// Trefferfläche ≥ 44 px, CLS 0 (warmer Schrift-Cache); Ziehen ganz nach unten
+// → älteste Folge, Blase mit deren Monat; zurück nach oben → neueste (am
+// Handy per Touch, sonst Maus); Klick auf die Spur springt; Mausrad (ab
+// 640 px) bzw. Wischen (darunter) bewegt den Griff mit; Tastatur (Ende,
+// Pos1, ↓, Bild ab, Blase bei Fokus); ?thema=reisen zählt nur Reise-Folgen;
+// Cover der vorderen Karte geladen; reduced-motion ohne Übergang; ohne JS
+// keine Leiste. Die Prüfungen von /episodes/ oben bleiben unverändert.
+if (seiten.includes("/entwurf/folgen/")) {
+  const fs = await import("node:fs");
+  const ziel = `${basis}/entwurf/folgen/`;
+  const meld = (ok, text) => {
+    console.log(`${ok ? "ok    " : "FEHLER"} ${text}`);
+    if (!ok) fehlerGesamt++;
+  };
+  const folgenSort = JSON.parse(fs.readFileSync("content/folgen.json", "utf8")).folgen.sort((a, b) => b.datum.localeCompare(a.datum));
+  const themenDaten = JSON.parse(fs.readFileSync("content/themen.json", "utf8"));
+  const themenVon = (slug) => { const t = themenDaten.folgen[slug]; return Array.isArray(t) ? t : (t?.themen ?? []); };
+  const monat = (iso) => new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date(iso));
+  const neueste = folgenSort[0];
+  const aelteste = folgenSort[folgenSort.length - 1];
+  const reisen = folgenSort.filter((f) => themenVon(f.slug).includes("reisen"));
+  const zustand = (pg) =>
+    pg.evaluate(() => {
+      const r = (s) => document.querySelector(s)?.getBoundingClientRect();
+      const g = document.querySelector(".reg-leiste-griff");
+      const blase = document.querySelector(".reg-leiste-blase");
+      const vorneImg = document.querySelector(".reg-platz.vorne .reg-foto img");
+      return {
+        leiste: r(".reg-leiste"), walze: r(".reg-walze"), reiter: r(".reg-reiter"), griff: g?.getBoundingClientRect(),
+        polas: [...document.querySelectorAll(".reg-pola")].filter((p) => p.getClientRects().length).map((p) => p.getBoundingClientRect()),
+        sichtbar: !!g && getComputedStyle(document.querySelector(".reg-leiste")).display !== "none",
+        jetzt: Number(g?.getAttribute("aria-valuenow")), max: Number(g?.getAttribute("aria-valuemax")), text: g?.getAttribute("aria-valuetext") ?? "",
+        rolle: g?.getAttribute("role"), label: g?.getAttribute("aria-label"),
+        blase: blase ? { an: Number(getComputedStyle(blase).opacity) > 0.9, monat: blase.querySelector("strong").textContent, zeile: blase.querySelector("span").textContent.replace(/\s+/g, " ") } : null,
+        vorne: document.querySelector(".reg-platz.vorne .reg-titel a")?.getAttribute("href") ?? "",
+        cover: !!vorneImg && vorneImg.complete && vorneImg.naturalWidth > 0,
+        laufY: new DOMMatrix(getComputedStyle(document.querySelector(".reg-leiste-lauf")).transform).m42,
+        quer: document.documentElement.scrollWidth > innerWidth,
+        breite: innerWidth,
+      };
+    });
+  const schneidet = (a, b) => a && b && a.right > b.left + 0.5 && a.left < b.right - 0.5 && a.bottom > b.top + 0.5 && a.top < b.bottom - 0.5;
+  const warten = (pg, ms = 700) => pg.waitForTimeout(ms);
+  for (const breite of [360, 390, 820, 1280, 1440]) {
+    const handy = breite < 640;
+    const ctx = await browser.newContext({ viewport: { width: breite, height: 900 }, ...(handy ? { hasTouch: true, isMobile: true } : {}) });
+    const pg = await ctx.newPage();
+    await pg.goto(ziel, { waitUntil: "networkidle", timeout: 60000 });
+    await pg.evaluate(() => document.fonts.ready).catch(() => {});
+    await pg.addInitScript(() => {
+      window.__cls = 0;
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
+    });
+    await pg.goto(ziel, { waitUntil: "networkidle", timeout: 60000 });
+    await warten(pg, 500);
+    const cls = Math.round((await pg.evaluate(() => window.__cls)) * 1000) / 1000;
+    const w0 = await pg.locator(".reg-walze").boundingBox();
+    await pg.evaluate((y) => scrollTo(0, y - 60), w0.y + (await pg.evaluate(() => scrollY)));
+    await warten(pg, 300);
+    let z = await zustand(pg);
+    const imRahmen = z.leiste.left >= 0 && z.leiste.right <= z.breite && z.griff.left >= 0 && z.griff.right <= z.breite;
+    const frei = !schneidet(z.leiste, z.walze) && !schneidet(z.leiste, z.reiter) && !z.polas.some((p) => schneidet(p, z.leiste));
+    meld(z.sichtbar && imRahmen && frei && !z.quer && z.griff.width >= 44 && z.griff.height >= 52 && Math.abs(z.leiste.height - z.walze.height) < 1 && cls === 0 && z.rolle === "slider" && z.label === "Folgen nach Datum durchblättern" && z.max === folgenSort.length && z.jetzt === 1,
+      `${breite}px /entwurf/folgen/: Leiste sichtbar, im Rahmen, nicht über Walze/Reitern/Polaroids, kein Querscrollen, Griff ${Math.round(z.griff.width)}×${Math.round(z.griff.height)} px, Höhe = Walze, slider 1/${z.max}, CLS ${cls}`);
+
+    // Ziehen: Maus ab 640 px, darunter echter Touch (CDP → Pointer Events „touch“)
+    const cdp = handy ? await ctx.newCDPSession(pg) : null;
+    const ziehen = async (zuY, mittendrin) => {
+      const g = (await zustand(pg)).griff;
+      const x = g.left + g.width / 2, y = g.top + g.height / 2;
+      const schritte = 10;
+      if (cdp) await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      else { await pg.mouse.move(x, y); await pg.mouse.down(); }
+      for (let i = 1; i <= schritte; i++) {
+        const yi = y + ((zuY - y) * i) / schritte;
+        if (cdp) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: yi }] });
+        else await pg.mouse.move(x, yi);
+        await pg.waitForTimeout(16);
+      }
+      const waehrend = mittendrin ? await zustand(pg) : null;
+      if (cdp) await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      else await pg.mouse.up();
+      await warten(pg);
+      await pg.waitForLoadState("networkidle");
+      return waehrend;
+    };
+    let mitte = await ziehen(z.leiste.bottom + 40, true);
+    z = await zustand(pg);
+    meld(mitte.blase.an && mitte.blase.monat === monat(aelteste.datum) && mitte.blase.zeile === `Folge ${folgenSort.length} von ${folgenSort.length}` && z.vorne.endsWith(`/episodes/${aelteste.slug}/`) && z.jetzt === folgenSort.length && !z.blase.an && z.cover,
+      `${breite}px /entwurf/folgen/: ${handy ? "Touch" : "Maus"}-Ziehen ganz nach unten → älteste Folge, Blase „${mitte.blase.monat} · ${mitte.blase.zeile}“ (erwartet ${monat(aelteste.datum)}), nach Loslassen ausgeblendet, Cover geladen`);
+    mitte = await ziehen(z.leiste.top - 40, true);
+    z = await zustand(pg);
+    meld(z.vorne.endsWith(`/episodes/${neueste.slug}/`) && z.jetzt === 1 && mitte.blase.monat === monat(neueste.datum), `${breite}px /entwurf/folgen/: Ziehen zurück nach oben → neueste Folge (${mitte.blase.monat})`);
+
+    // Klick/Tippen auf die Spur (unteres Viertel, neben dem Griff)
+    const yKlick = z.leiste.top + z.leiste.height * 0.75;
+    if (handy) await pg.touchscreen.tap(z.leiste.left + z.leiste.width / 2, yKlick);
+    else await pg.mouse.click(z.leiste.left + z.leiste.width / 2, yKlick);
+    await warten(pg);
+    const nachKlick = await zustand(pg);
+    const erwartet = Math.round(((yKlick - z.leiste.top - z.griff.height / 2) / (z.leiste.height - z.griff.height)) * (folgenSort.length - 1)) + 1;
+    meld(Math.abs(nachKlick.jetzt - erwartet) <= 1 && nachKlick.cover, `${breite}px /entwurf/folgen/: Klick auf die Spur springt zu Folge ${nachKlick.jetzt} (erwartet ≈ ${erwartet}), Cover geladen`);
+
+    // Mausrad bzw. Wischen auf der Walze bewegt den Griff mit
+    const vor = await zustand(pg);
+    if (handy) {
+      const w = vor.walze;
+      await pg.evaluate(async ([x, y0, dy]) => {
+        const el = document.elementFromPoint(x, y0);
+        const t = (y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y + scrollY });
+        const feuer = (typ, y, an) => el.dispatchEvent(new TouchEvent(typ, { bubbles: true, cancelable: true, touches: an ? [t(y)] : [], targetTouches: an ? [t(y)] : [], changedTouches: [t(y)] }));
+        feuer("touchstart", y0, true);
+        for (let i = 1; i <= 12; i++) { await new Promise((r) => setTimeout(r, 25)); feuer("touchmove", y0 + (dy * i) / 12, true); }
+        feuer("touchend", y0 + dy, false);
+      }, [w.left + w.width / 2, w.top + 420, -80]);
+    } else {
+      await pg.mouse.move(vor.walze.left + vor.walze.width / 2, vor.walze.top + 300);
+      await pg.mouse.wheel(0, 100);
+    }
+    await warten(pg);
+    const nach = await zustand(pg);
+    meld(nach.jetzt === vor.jetzt + 1 && nach.laufY > vor.laufY, `${breite}px /entwurf/folgen/: ${handy ? "Wischen" : "Mausrad"} auf der Walze → Griff wandert mit (${vor.jetzt} → ${nach.jetzt}, ${Math.round(vor.laufY)} → ${Math.round(nach.laufY)} px)`);
+
+    // Tastatur auf dem Griff
+    await pg.keyboard.press("Tab"); // Tastatur-Modus für :focus-visible
+    await pg.focus(".reg-leiste-griff");
+    await pg.keyboard.press("End");
+    await warten(pg);
+    const ende = await zustand(pg);
+    await pg.keyboard.press("Home");
+    await pg.keyboard.press("ArrowDown");
+    await warten(pg);
+    const pfeil = await zustand(pg);
+    await pg.keyboard.press("PageDown");
+    await warten(pg);
+    const bildAb = await zustand(pg);
+    const monatNeueste = monat(neueste.datum);
+    const ersterAnderer = folgenSort.findIndex((f) => monat(f.datum) !== monatNeueste) + 1;
+    const fokus = await pg.evaluate(() => document.activeElement?.matches(".reg-leiste-griff:focus-visible") && getComputedStyle(document.querySelector(".reg-leiste-griff"), "::after").outlineStyle !== "none");
+    meld(ende.jetzt === folgenSort.length && pfeil.jetzt === 2 && bildAb.jetzt === ersterAnderer && bildAb.blase.an && fokus && bildAb.text === `${monat(folgenSort[ersterAnderer - 1].datum)}, Folge ${ersterAnderer} von ${folgenSort.length}`,
+      `${breite}px /entwurf/folgen/: Tastatur Ende → ${ende.jetzt}, Pos1+↓ → ${pfeil.jetzt}, Bild ab → ${bildAb.jetzt} (erwartet ${ersterAnderer}), Fokusrahmen + Blase, „${bildAb.text}“`);
+
+    // Thema Reisen: Leiste zählt nur Reise-Folgen
+    await pg.goto(`${ziel}?thema=reisen`, { waitUntil: "networkidle", timeout: 60000 });
+    await warten(pg, 500);
+    const th = await zustand(pg);
+    await pg.evaluate(() => document.querySelector(".reg-leiste-griff").scrollIntoView({ block: "center" }));
+    await ziehen(th.leiste.bottom + 900, false);
+    const thUnten = await zustand(pg);
+    meld(th.max === reisen.length && th.text.endsWith(`von ${reisen.length}`) && thUnten.vorne.endsWith(`/episodes/${reisen[reisen.length - 1].slug}/`) && thUnten.griff.height >= 52 && !th.quer,
+      `${breite}px /entwurf/folgen/?thema=reisen: Leiste zählt ${th.max} Folgen (erwartet ${reisen.length}), unten = älteste Reise-Folge, Griff ${Math.round(thUnten.griff.height)} px`);
+    await ctx.close();
+  }
+  // reduced-motion: keine Übergänge; ohne JS keine Leiste
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+    const pg = await ctx.newPage();
+    await pg.goto(ziel, { waitUntil: "networkidle", timeout: 60000 });
+    const t = await pg.evaluate(() => [".reg-leiste-lauf", ".reg-leiste-blase", ".reg-zylinder"].map((s) => getComputedStyle(document.querySelector(s)).transitionDuration));
+    meld(t.every((d) => d.split(",").every((x) => parseFloat(x) === 0)), `1280px /entwurf/folgen/ reduced-motion: keine Übergänge (${t.join(" | ")})`);
+    await ctx.close();
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 900 }, javaScriptEnabled: false });
+    const pg2 = await ctx2.newPage();
+    await pg2.goto(ziel, { waitUntil: "load", timeout: 60000 });
+    const ohne = await pg2.evaluate(() => ({ leiste: document.querySelector(".reg-leiste")?.getClientRects().length ?? 0, karten: [...document.querySelectorAll(".reg-platz")].filter((l) => l.getClientRects().length).length, quer: document.documentElement.scrollWidth > innerWidth }));
+    meld(ohne.leiste === 0 && ohne.karten === folgenSort.length && !ohne.quer, `390px /entwurf/folgen/ ohne JavaScript: keine Leiste, Liste mit ${ohne.karten} Folgen`);
+    await ctx2.close();
+  }
+}
+
 await browser.close();
 if (fehlerGesamt) {
   console.log(`\nBildprüfung FEHLGESCHLAGEN: ${fehlerGesamt} Fehler.`);
