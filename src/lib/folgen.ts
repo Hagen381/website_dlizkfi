@@ -37,6 +37,8 @@ export function datumKurz(iso: string) {
   const jahr = new Intl.DateTimeFormat("de-DE", { year: "numeric", timeZone: TZ }).format(d);
   return `${tag}. ${monat} ${jahr}`;
 }
+// "Oktober 2025" (Scrollleiste der Walze, Entwurf /entwurf/folgen/)
+export const monatJahr = (iso: string) => new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: TZ }).format(new Date(iso));
 // "2. November 2026" (Hero)
 export const datumLang = (iso: string) =>
   new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(new Date(iso));

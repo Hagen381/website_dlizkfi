@@ -23,6 +23,17 @@ import { Children, useCallback, useEffect, useMemo, useRef, useState, type React
 // Beim Drehen sagt eine höfliche Live-Region „Folge x von y: Titel“ an, beim
 // Filtern „Thema X: n Folgen“. Alle Karten bleiben im DOM (echte Links für
 // Suchmaschinen); herausgefilterte sind display: none.
+//
+// ENTWURF Scrollleiste „Variante B“ (Prop leiste, nur /entwurf/folgen/, Stile
+// src/entwuerfe/folgen/leiste.css): rechts neben der Walze eine Spur mit
+// Griff (role="slider"). Oben = neueste, unten = älteste der gerade gezeigten
+// Folgen (Themenfilter). Ziehen (Pointer Events): die Walze folgt live ohne
+// Übergang, die vordere Karte wechselt mit, eine Blase zeigt „Monat Jahr“ und
+// „Folge x von y“; Loslassen rastet ein. Klick auf die Spur springt.
+// Tastatur auf dem Griff: Pfeile 1 Folge, Bild auf/ab 1 Monat, Pos1/Ende.
+// Jahreszahlen an den Jahreswechseln (aus monate). Der Griff steht immer an
+// der Position der Walze (aktuell), wandert also bei Mausrad, Wischen,
+// Pfeiltasten und ↑ ↓ mit. Bewegung nur per transform (CLS 0).
 
 export type ReiterThema = { key: string; label: string; anzahl: number };
 
@@ -59,12 +70,17 @@ export default function RegisterWalze({
   kartenThemen,
   reiterFotos,
   titel,
+  monate = [],
+  leiste = false,
   children,
 }: {
   themen: ReiterThema[];
   kartenThemen: string[][];
   reiterFotos: ReactNode[];
   titel: string[];
+  // „Oktober 2025“ je Karte (nur für die Scrollleiste)
+  monate?: string[];
+  leiste?: boolean;
   children: ReactNode;
 }) {
   const [thema, setThema] = useState<string | null>(null);
@@ -82,11 +98,12 @@ export default function RegisterWalze({
   const reiterLeiste = useRef<HTMLElement>(null);
   const karten = Children.toArray(children);
 
+  // stumm: ohne Live-Ansage (während des Ziehens am Griff)
   const geh = useCallback(
-    (i: number) => {
+    (i: number, stumm = false) => {
       const l = listeRef.current;
       const z = Math.max(0, Math.min(l.length - 1, i));
-      if (z !== aktuellRef.current) setAnsage(`Folge ${z + 1} von ${l.length}: ${titel[l[z]]}`);
+      if (z !== aktuellRef.current && !stumm) setAnsage(`Folge ${z + 1} von ${l.length}: ${titel[l[z]]}`);
       aktuellRef.current = z;
       setAktuell(z);
       setNah((alt) => naeher(alt, l, z));
@@ -326,6 +343,91 @@ export default function RegisterWalze({
     }
   }, [thema]);
 
+  // ---------- Scrollleiste (Entwurf, nur mit leiste) ----------
+  // Während des Ziehens am Griff: Position als Kommazahl (0 = neueste).
+  const [leistePos, setLeistePos] = useState<number | null>(null);
+  const spur = useRef<HTMLDivElement>(null);
+  const leisteZug = useRef<{ versatz: number; oben: number; lauf: number; start: number; pos: number } | null>(null);
+  const monatVon = (z: number) => monate[listeRef.current[z]] ?? "";
+  const leisteGriffAn = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !spur.current) return;
+    e.preventDefault();
+    const r = spur.current.getBoundingClientRect();
+    const g = e.currentTarget.getBoundingClientRect();
+    const a = aktuellRef.current;
+    leisteZug.current = { versatz: e.clientY - g.top, oben: r.top, lauf: Math.max(1, r.height - g.height), start: a, pos: a };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setLeistePos(a);
+  };
+  const leisteGriffZiehen = (e: React.PointerEvent<HTMLDivElement>) => {
+    const z = leisteZug.current;
+    if (!z) return;
+    const n = listeRef.current.length;
+    const anteil = Math.max(0, Math.min(1, (e.clientY - z.versatz - z.oben) / z.lauf));
+    z.pos = anteil * (n - 1);
+    setLeistePos(z.pos);
+    const k = Math.round(z.pos);
+    if (k !== aktuellRef.current) geh(k, true);
+  };
+  const leisteGriffLos = () => {
+    const z = leisteZug.current;
+    leisteZug.current = null;
+    if (!z) return;
+    const k = Math.round(z.pos);
+    setLeistePos(null);
+    geh(k, true);
+    const l = listeRef.current;
+    if (k !== z.start) setAnsage(`Folge ${k + 1} von ${l.length}: ${titel[l[k]]}`);
+  };
+  const leisteTaste = (e: React.KeyboardEvent) => {
+    const l = listeRef.current;
+    const a = aktuellRef.current;
+    let ziel: number | null = null;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") ziel = a + 1;
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") ziel = a - 1;
+    else if (e.key === "Home") ziel = 0;
+    else if (e.key === "End") ziel = l.length - 1;
+    else if (e.key === "PageDown") {
+      // erste (neueste) Folge des nächstälteren Monats
+      let j = a;
+      while (j < l.length && monatVon(j) === monatVon(a)) j++;
+      ziel = j;
+    } else if (e.key === "PageUp") {
+      // erste (neueste) Folge des nächstneueren Monats
+      let j = a;
+      while (j >= 0 && monatVon(j) === monatVon(a)) j--;
+      while (j > 0 && monatVon(j - 1) === monatVon(j)) j--;
+      ziel = j;
+    }
+    if (ziel === null) return;
+    e.preventDefault();
+    geh(ziel);
+  };
+  // Klick/Tippen auf die Spur = Sprung: über pointerdown/-up ohne Bewegung
+  // (nicht über click — den lässt Chrome am Handy nach einem Touch-Zug am
+  // Griff manchmal aus). Scrollt der Finger die Seite, kommt pointercancel.
+  const spurTipp = useRef<{ id: number; x: number; y: number } | null>(null);
+  const leisteSpurAn = (e: React.PointerEvent<HTMLDivElement>) => {
+    spurTipp.current = e.button === 0 && !(e.target as Element).closest(".reg-leiste-griff") ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  };
+  const leisteSpurLos = (e: React.PointerEvent<HTMLDivElement>) => {
+    const t = spurTipp.current;
+    spurTipp.current = null;
+    if (!t || t.id !== e.pointerId || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10 || !spur.current) return;
+    const r = spur.current.getBoundingClientRect();
+    const g = spur.current.querySelector<HTMLElement>(".reg-leiste-griff")?.offsetHeight ?? 52;
+    const anteil = Math.max(0, Math.min(1, (e.clientY - r.top - g / 2) / Math.max(1, r.height - g)));
+    geh(Math.round(anteil * (listeRef.current.length - 1)));
+  };
+  const leistePosition = leistePos ?? aktuell;
+  const leisteAnteil = anzahl > 1 ? leistePosition / (anzahl - 1) : 0;
+  const leisteZeigt = Math.max(0, Math.min(anzahl - 1, Math.round(leistePosition)));
+  const leisteMonat = monate[liste[leisteZeigt]] ?? "";
+  // Jahreszahlen dort, wo das Jahr wechselt (Position der ersten Folge des
+  // neuen Jahres, gezählt in der gerade gezeigten Liste)
+  const jahrVon = (i: number) => (monate[i] ?? "").slice(-4);
+  const leisteJahre = liste.flatMap((i, k) => (k > 0 && jahrVon(i) !== jahrVon(liste[k - 1]) ? [{ jahr: jahrVon(i), anteil: k / (anzahl - 1) }] : []));
+
   const reiter = [{ key: null, label: "Alle", anzahl: titel.length }, ...themen];
   const themaLabel = themen.find((x) => x.key === thema)?.label;
 
@@ -353,7 +455,7 @@ export default function RegisterWalze({
         ))}
       </nav>
 
-      <div>
+      <div className={leiste ? "reg-spalte mit-leiste" : undefined}>
         <div
           ref={walze}
           className="reg-walze"
@@ -379,7 +481,11 @@ export default function RegisterWalze({
             if (e.pointerType !== "touch") ziehenEnde(null);
           }}
         >
-          <ol ref={zylinder} className="reg-zylinder" style={{ transform: `translateZ(calc(var(--radius) * -1)) rotateX(${aktuell * SCHRITT}deg)` }}>
+          <ol
+            ref={zylinder}
+            className={`reg-zylinder${leistePos !== null ? " zieht" : ""}`}
+            style={{ transform: `translateZ(calc(var(--radius) * -1)) rotateX(${(leistePos ?? aktuell) * SCHRITT}deg)` }}
+          >
             {karten.map((karte, i) => {
               const p = platz.get(i);
               const abstand = p === undefined ? Infinity : Math.abs(p - aktuell);
@@ -398,6 +504,48 @@ export default function RegisterWalze({
             })}
           </ol>
         </div>
+        {leiste && (
+          <div className={`reg-leiste${leistePos !== null ? " zieht" : ""}`}>
+            {/* Klick auf die Spur = Sprung (Tastatur: über den Griff) */}
+            <div
+              ref={spur}
+              className="reg-leiste-spur"
+              onPointerDown={leisteSpurAn}
+              onPointerUp={leisteSpurLos}
+              onPointerCancel={() => (spurTipp.current = null)}
+            >
+              {leisteJahre.map((j) => (
+                <div key={j.jahr} className="reg-leiste-marke" style={{ transform: `translateY(${(j.anteil * 100).toFixed(3)}%)` }} aria-hidden="true">
+                  <span>{j.jahr}</span>
+                </div>
+              ))}
+              <div className="reg-leiste-lauf" style={{ transform: `translateY(${(leisteAnteil * 100).toFixed(3)}%)` }}>
+                <div
+                  className="reg-leiste-griff"
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Folgen nach Datum durchblättern"
+                  aria-orientation="vertical"
+                  aria-valuemin={1}
+                  aria-valuemax={anzahl}
+                  aria-valuenow={leisteZeigt + 1}
+                  aria-valuetext={`${leisteMonat}, Folge ${leisteZeigt + 1} von ${anzahl}`}
+                  onKeyDown={leisteTaste}
+                  onPointerDown={leisteGriffAn}
+                  onPointerMove={leisteGriffZiehen}
+                  onPointerUp={leisteGriffLos}
+                  onPointerCancel={leisteGriffLos}
+                />
+                <div className="reg-leiste-blase" aria-hidden="true">
+                  <strong>{leisteMonat}</strong>
+                  <span>
+                    Folge {leisteZeigt + 1} von {anzahl}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         <p className="sr-only" aria-live="polite">
           {ansage}
         </p>
