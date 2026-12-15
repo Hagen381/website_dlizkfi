@@ -24,8 +24,8 @@ import { Children, useCallback, useEffect, useMemo, useRef, useState, type React
 // Filtern „Thema X: n Folgen“. Alle Karten bleiben im DOM (echte Links für
 // Suchmaschinen); herausgefilterte sind display: none.
 //
-// ENTWURF Scrollleiste „Variante B“ (Prop leiste, nur /entwurf/folgen/, Stile
-// src/entwuerfe/folgen/leiste.css): rechts neben der Walze eine Spur mit
+// Scrollleiste (live seit 15.12.2026, vorher Entwurf /entwurf/folgen/,
+// Stile src/app/episodes/leiste.css): rechts neben der Walze eine Spur mit
 // Griff (role="slider"). Oben = neueste, unten = älteste der gerade gezeigten
 // Folgen (Themenfilter). Ziehen (Pointer Events): die Walze folgt live ohne
 // Übergang, die vordere Karte wechselt mit, eine Blase zeigt „Monat Jahr“ und
@@ -70,17 +70,15 @@ export default function RegisterWalze({
   kartenThemen,
   reiterFotos,
   titel,
-  monate = [],
-  leiste = false,
+  monate,
   children,
 }: {
   themen: ReiterThema[];
   kartenThemen: string[][];
   reiterFotos: ReactNode[];
   titel: string[];
-  // „Oktober 2025“ je Karte (nur für die Scrollleiste)
-  monate?: string[];
-  leiste?: boolean;
+  // „Oktober 2025“ je Karte (Scrollleiste)
+  monate: string[];
   children: ReactNode;
 }) {
   const [thema, setThema] = useState<string | null>(null);
@@ -99,12 +97,11 @@ export default function RegisterWalze({
   const karten = Children.toArray(children);
 
   // stumm: ohne Live-Ansage (während des Ziehens am Griff)
-  // Folgennummer für Ansage und Leiste. Mit Leiste (Entwurf, Wunsch Hagen
-  // 15.12.2026) chronologisch: älteste gezeigte Folge = 1, neueste = Anzahl —
-  // aus der Datumsreihenfolge berechnet, neue Folgen bekommen also
-  // automatisch die nächste Nummer. Ohne Leiste (live) wie bisher: Platz in
-  // der Walze (neueste = 1).
-  const nummer = useCallback((z: number, n: number) => (leiste ? n - z : z + 1), [leiste]);
+  // Folgennummer für Ansage und Leiste, chronologisch (Wunsch Hagen
+  // 15.12.2026): älteste gezeigte Folge = 1, neueste = Anzahl — aus der
+  // Datumsreihenfolge berechnet (z = Platz in der Walze, 0 = neueste), neue
+  // Folgen bekommen also automatisch die nächste Nummer.
+  const nummer = useCallback((z: number, n: number) => n - z, []);
   const geh = useCallback(
     (i: number, stumm = false) => {
       const l = listeRef.current;
@@ -349,7 +346,7 @@ export default function RegisterWalze({
     }
   }, [thema]);
 
-  // ---------- Scrollleiste (Entwurf, nur mit leiste) ----------
+  // ---------- Scrollleiste ----------
   // Während des Ziehens am Griff: Position als Kommazahl (0 = neueste).
   const [leistePos, setLeistePos] = useState<number | null>(null);
   const spur = useRef<HTMLDivElement>(null);
@@ -461,7 +458,7 @@ export default function RegisterWalze({
         ))}
       </nav>
 
-      <div className={leiste ? "reg-spalte mit-leiste" : undefined}>
+      <div className="reg-spalte mit-leiste">
         <div
           ref={walze}
           className="reg-walze"
@@ -510,48 +507,46 @@ export default function RegisterWalze({
             })}
           </ol>
         </div>
-        {leiste && (
-          <div className={`reg-leiste${leistePos !== null ? " zieht" : ""}`}>
-            {/* Klick auf die Spur = Sprung (Tastatur: über den Griff) */}
-            <div
-              ref={spur}
-              className="reg-leiste-spur"
-              onPointerDown={leisteSpurAn}
-              onPointerUp={leisteSpurLos}
-              onPointerCancel={() => (spurTipp.current = null)}
-            >
-              {leisteJahre.map((j) => (
-                <div key={j.jahr} className="reg-leiste-marke" style={{ transform: `translateY(${(j.anteil * 100).toFixed(3)}%)` }} aria-hidden="true">
-                  <span>{j.jahr}</span>
-                </div>
-              ))}
-              <div className="reg-leiste-lauf" style={{ transform: `translateY(${(leisteAnteil * 100).toFixed(3)}%)` }}>
-                <div
-                  className="reg-leiste-griff"
-                  role="slider"
-                  tabIndex={0}
-                  aria-label="Folgen nach Datum durchblättern"
-                  aria-orientation="vertical"
-                  aria-valuemin={1}
-                  aria-valuemax={anzahl}
-                  aria-valuenow={nummer(leisteZeigt, anzahl)}
-                  aria-valuetext={`${leisteMonat}, Folge ${nummer(leisteZeigt, anzahl)} von ${anzahl}`}
-                  onKeyDown={leisteTaste}
-                  onPointerDown={leisteGriffAn}
-                  onPointerMove={leisteGriffZiehen}
-                  onPointerUp={leisteGriffLos}
-                  onPointerCancel={leisteGriffLos}
-                />
-                <div className="reg-leiste-blase" aria-hidden="true">
-                  <strong>{leisteMonat}</strong>
-                  <span>
-                    Folge {nummer(leisteZeigt, anzahl)} von {anzahl}
-                  </span>
-                </div>
+        <div className={`reg-leiste${leistePos !== null ? " zieht" : ""}`}>
+          {/* Klick auf die Spur = Sprung (Tastatur: über den Griff) */}
+          <div
+            ref={spur}
+            className="reg-leiste-spur"
+            onPointerDown={leisteSpurAn}
+            onPointerUp={leisteSpurLos}
+            onPointerCancel={() => (spurTipp.current = null)}
+          >
+            {leisteJahre.map((j) => (
+              <div key={j.jahr} className="reg-leiste-marke" style={{ transform: `translateY(${(j.anteil * 100).toFixed(3)}%)` }} aria-hidden="true">
+                <span>{j.jahr}</span>
+              </div>
+            ))}
+            <div className="reg-leiste-lauf" style={{ transform: `translateY(${(leisteAnteil * 100).toFixed(3)}%)` }}>
+              <div
+                className="reg-leiste-griff"
+                role="slider"
+                tabIndex={0}
+                aria-label="Folgen nach Datum durchblättern"
+                aria-orientation="vertical"
+                aria-valuemin={1}
+                aria-valuemax={anzahl}
+                aria-valuenow={nummer(leisteZeigt, anzahl)}
+                aria-valuetext={`${leisteMonat}, Folge ${nummer(leisteZeigt, anzahl)} von ${anzahl}`}
+                onKeyDown={leisteTaste}
+                onPointerDown={leisteGriffAn}
+                onPointerMove={leisteGriffZiehen}
+                onPointerUp={leisteGriffLos}
+                onPointerCancel={leisteGriffLos}
+              />
+              <div className="reg-leiste-blase" aria-hidden="true">
+                <strong>{leisteMonat}</strong>
+                <span>
+                  Folge {nummer(leisteZeigt, anzahl)} von {anzahl}
+                </span>
               </div>
             </div>
           </div>
-        )}
+        </div>
         <p className="sr-only" aria-live="polite">
           {ansage}
         </p>

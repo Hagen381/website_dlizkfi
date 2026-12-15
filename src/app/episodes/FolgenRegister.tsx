@@ -14,9 +14,8 @@ import { breadcrumb, JsonLd } from "@/lib/seo";
 import { themen, themenZurFolge } from "@/lib/themen";
 
 // Inhalt der Folgenübersicht /episodes/ (page.tsx setzt nur die Metadaten).
-// Auch vom Entwurf /entwurf/folgen/ genutzt (src/entwuerfe/folgen/Seite.tsx,
-// nur Vorschau): dort mit leiste = true — Scrollleiste neben der Walze
-// (Variante B, RegisterWalze.tsx, Stile src/entwuerfe/folgen/leiste.css).
+// Rechts neben der Walze die Scrollleiste (live seit 15.12.2026, vorher
+// Entwurf /entwurf/folgen/; RegisterWalze.tsx, Stile ./leiste.css).
 //
 // Folgenübersicht als 3D-Register (live seit 12.11.2026, vorher Entwurf
 // /entwurf/folgen/). Alle Folgen stehen als Karten mit echtem Link im
@@ -34,6 +33,7 @@ function cssLesen(datei: string) {
     .replace(/\n\s*\n/g, "\n");
 }
 const registerCss = cssLesen("register.css");
+const leisteCss = cssLesen("leiste.css");
 const ohneJsCss = cssLesen("register-ohne-js.css");
 
 // Bild je Folge: das Podcast-Cover (Cover.tsx), wie bei Spotify — in der
@@ -54,7 +54,7 @@ const POLAROIDS: [string, "links" | "rechts", "kopf" | "seite", number, number, 
   ["20250919_150203.jpg", "rechts", "seite", 10, 780, -6],
 ];
 
-export default function FolgenRegister({ leiste = false }: { leiste?: boolean }) {
+export default function FolgenRegister() {
   const eintraege = folgen.map((f) => ({ f, artikel: artikelZurFolge(f.slug), themen: themenZurFolge(f.slug).map((t) => t.key) }));
 
   // Themenreiter: Anzahl je Thema, Bild = Podcast-Cover. Themen ohne Folge
@@ -101,6 +101,9 @@ export default function FolgenRegister({ leiste = false }: { leiste?: boolean })
       <style href="folgen-register" precedence="default">
         {registerCss}
       </style>
+      <style href="folgen-leiste" precedence="default">
+        {leisteCss}
+      </style>
       <noscript>
         <style>{ohneJsCss}</style>
       </noscript>
@@ -127,8 +130,7 @@ export default function FolgenRegister({ leiste = false }: { leiste?: boolean })
         />
         <FolgenSuche kopfClassName="reg-kopf glas-flaeche" titel={<SeitenTitel zusatz="Podcast" className="reg-kopf-titel" />}>
           <RegisterWalze themen={reiterThemen} kartenThemen={eintraege.map((e) => e.themen)} reiterFotos={reiterFotos} titel={eintraege.map((e) => e.f.titel)}
-            monate={leiste ? eintraege.map((e) => monatJahr(e.f.datum)) : undefined}
-            leiste={leiste}
+            monate={eintraege.map((e) => monatJahr(e.f.datum))}
           >
             {karten}
           </RegisterWalze>

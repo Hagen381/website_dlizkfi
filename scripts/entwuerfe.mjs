@@ -28,10 +28,10 @@ const routenOrdner = path.join(wurzel, "src/app/entwurf");
 // Name der Route → Modul unter src/entwuerfe/, z. B. { folgen: "folgen/Seite" }
 // → /entwurf/folgen/. (/entwurf/blog/ ist seit 12.11.2026 /blog/,
 // /entwurf/folgen/ seit 12.11.2026 /episodes/, /entwurf/about/ seit
-// 12.11.2026 /about/.) Seit 15.12.2026 wieder /entwurf/folgen/: /episodes/
-// mit Scrollleiste neben der Walze (Variante B).
+// 12.11.2026 /about/; 15.12.2026 nochmals /entwurf/folgen/ für die
+// Scrollleiste, seitdem live auf /episodes/.) Derzeit keine Entwürfe.
 /** @type {Record<string, string>} */
-const entwuerfe = { folgen: "folgen/Seite" };
+const entwuerfe = {};
 
 fs.rmSync(routenOrdner, { recursive: true, force: true });
 

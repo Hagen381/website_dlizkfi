@@ -1,16 +1,7 @@
-/* ENTWURF /entwurf/folgen/ (nur Vorschau): Scrollleiste „Variante B“ rechts
-   neben der Walze (RegisterWalze.tsx, Prop leiste). Wird inline eingebettet
-   (ohne Kommentare). Bewegung nur per transform/opacity (CLS 0). */
-
-.entwurf-balken {
-  margin: 0;
-  padding: 6px 16px;
-  background: var(--text);
-  color: #fff;
-  font: 600 13px/1.4 var(--font-heading);
-  letter-spacing: 0.04em;
-  text-align: center;
-}
+/* Scrollleiste rechts neben der Walze auf /episodes/ (live seit 15.12.2026,
+   vorher Entwurf /entwurf/folgen/, „Variante B“; RegisterWalze.tsx). Wird
+   wie register.css ohne Kommentare inline eingebettet. Bewegung nur per
+   transform/opacity (CLS 0). */
 
 /* Spalte rechts neben den Reitern: Walze | Leiste. Die Knöpfe ↑ ↓ bleiben
    mittig unter der Walze. */

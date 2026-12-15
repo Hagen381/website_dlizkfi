@@ -6,6 +6,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .reg-reiter,
+.reg-leiste,
 .reg-steuerung,
 .reg-aktionen {
   display: none !important;
@@ -43,4 +44,7 @@
 }
 .reg-foto {
   grid-row: 1 / -1 !important;
+}
+.reg-spalte.mit-leiste {
+  display: block;
 }
