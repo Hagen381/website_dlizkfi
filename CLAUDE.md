@@ -760,9 +760,19 @@ Weitere Prüfungen im Vorschau-Workflow (Lauf wird sonst rot):
     (≤ 10 px), nicht über `click`: Chrome lässt den Klick am Handy nach
     einem Touch-Zug am Griff aus; Scrollen der Seite auf der Spur bricht per
     pointercancel ab.
+  - **Folgennummer chronologisch** (Rückmeldung Hagen 15.12.2026): älteste
+    gezeigte Folge = 1, neueste = Anzahl (z. B. erste Folge Mai 2025 =
+    „Folge 1 von 93“, neueste = „Folge 93 von 93“), mit Thema innerhalb
+    des Themas. Berechnet aus der Datumsreihenfolge (`nummer()` in
+    `RegisterWalze.tsx`: Anzahl − Platz), nichts fest eingetragen — jede neue
+    Folge bekommt automatisch die nächste Nummer, die alten behalten ihre.
+    Gilt mit Leiste für Blase, `aria-valuenow`/`-valuetext`, Live-Ansage
+    „Folge x von y: Titel“ und das `aria-label` der Walze; ohne Leiste (live
+    `/episodes/`) bleibt bis zum Livegang die alte Zählung (neueste = 1).
   - Griff `role="slider"`, `aria-label` „Folgen nach Datum durchblättern“,
     `aria-orientation="vertical"`, valuemin 1, valuemax = Anzahl,
-    valuenow = Position, valuetext „Oktober 2025, Folge 23 von 92“.
+    valuenow = Folgennummer (oben = höchste), valuetext „Oktober 2025,
+    Folge 23 von 92“.
     Tastatur: ↓/→ älter, ↑/← neuer, Bild ab/auf = neueste Folge des
     nächstälteren/-neueren Monats, Pos1/Ende = neueste/älteste. Fokusrahmen
     3 px `--text` um den sichtbaren Griff.
@@ -770,7 +780,7 @@ Weitere Prüfungen im Vorschau-Workflow (Lauf wird sonst rot):
     bei 360/390/820/1280/1440 px: Leiste sichtbar/im Rahmen/frei, kein
     Querscrollen, Trefferfläche ≥ 44 × 52, Höhe = Walze, CLS 0; Ziehen
     (unter 640 px echter Touch über CDP) ganz runter → älteste Folge + Blase
-    mit deren Monat, zurück → neueste; Spur-Klick; Mausrad/Wischen bewegt
+    mit deren Monat und „Folge 1 von N“, zurück → neueste („Folge N von N“); Spur-Klick; Mausrad/Wischen bewegt
     den Griff; Tastatur inkl. Bild ab und Fokus-Blase; `?thema=reisen` zählt
     nur Reise-Folgen; Cover geladen; reduced-motion ohne Übergänge; ohne JS
     keine Leiste. Live-Gang: Leiste in `FolgenRegister` immer an, Entwurf
