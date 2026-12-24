@@ -831,14 +831,13 @@ Pages), Default-Branch `main`, Pages-Quelle: GitHub Actions.
   verwirft Zeitpläne zur vollen/halben Stunde bei Last oft ganz (16.11.2026:
   weder 06:30 noch 11:30 gestartet, Folge kam nicht auf die Seite; 09.11.:
   nur 1 von 3 Läufen, 28 min spät). **Nie wieder `:00`/`:30`** als Minute.
-  **Dazu täglich** (seit 01.12.2026, im Advent erscheint jeden Tag eine
-  Folge bis 24.12., danach wieder montags): 03:17, 08:17, 13:17 UTC an allen
-  Tagen außer Montag (Cron `17 3,8,13 * * 0,2-6`; montags decken die Läufe
-  oben das ab, gleiche Uhrzeit doppelt landete nur in der Warteschlange).
-  Diese Zeitpläne sind nur das **zweite Netz**: Hauptnetz ist eine geplante
-  Claude-Aufgabe (täglich 08:00 UTC = 15:00 Bangkok). Die täglichen Läufe
-  bleiben auch nach dem Advent stehen (ohne neue Folge enden sie grün ohne
-  Build).
+  **Tägliche Läufe entfernt** (24.12.2026, Ende Advent): Vom 01. bis
+  24.12.2026 erschien jeden Tag eine Folge, dafür liefen zusätzlich
+  03:17, 08:17, 13:17 UTC an allen Tagen außer Montag (Cron
+  `17 3,8,13 * * 0,2-6`). Seit dem 24.12.2026 kommt wieder eine Folge pro
+  Woche (montags); der Cron ist entfernt, die tägliche Claude-Aufgabe ist
+  ebenfalls abgeschaltet. Die Zeitpläne oben sind nur das **zweite Netz**:
+  Hauptnetz ist wieder die wöchentliche geplante Claude-Aufgabe montags.
   `concurrency` (eine Gruppe, `cancel-in-progress: false`): nie zwei Deploys
   gleichzeitig, ein laufender wird nie abgebrochen.
   - Jeder Zeitplan-Lauf ist idempotent: Er holt den Feed. Nur wenn sich
@@ -860,7 +859,7 @@ Pages), Default-Branch `main`, Pages-Quelle: GitHub Actions.
     Folge mit Montagsdatum (oder später) im Feed, endet er mit der Warnung
     „Keine neue Folge seit Montag“ (gelb im Actions-Überblick, nicht rot).
     Nur dieser Lauf: Der Workflow vergleicht `github.event.schedule` mit
-    genau diesem Ausdruck, die täglichen Läufe (auch dienstags) warnen nie.
+    genau diesem Ausdruck, der Lauf Di 01:17 warnt nie.
   - Manuell gestartete Läufe bauen wie bisher immer (Feed-Abgleich wählbar).
     Mit `wie_zeitplan` verhält sich ein manueller Lauf wie ein Zeitplan-Lauf
     (zum Testen des „nur bei neuer Folge“-Pfads).
