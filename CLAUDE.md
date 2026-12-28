@@ -406,6 +406,11 @@ mehr.
   der Browser keine größere Variante lädt). Breitere Bilder füllen die
   Spalte. Die Hochformat-Fotos der Übergaben (747×1600) sind breiter als
   584 px und füllen die Spalte (bis 620 px Höhe beschnitten).
+  **Ausschnitt im Artikel** (seit 28.12.2026): Beschnitten wird mittig;
+  optionales Frontmatter `bild-positionen` (Dateiname → object-position,
+  z. B. `"20260809_150939.jpg": "50% 68%"`) verschiebt ihn je Bild, wenn
+  sonst Personen angeschnitten wären (Datei muss im Artikel vorkommen, sonst
+  Build-Abbruch; wirkungslos bei `vergleich-`-Grafiken).
   **Grafiken mit Text nie beschneiden** (seit 03.12.2026): Dateiname beginnt
   mit `vergleich-` (z. B. `vergleich-diy-adventskalender.jpg`) → keine
   620-px-Grenze, kein object-fit, ganzes Bild in Spaltenbreite; dazu ein Link
