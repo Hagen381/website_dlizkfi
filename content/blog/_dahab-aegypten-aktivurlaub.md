@@ -147,7 +147,7 @@ Mit dem Mietwagen konnten wir auch die Umgebung erkunden. Wir haben auf Google M
 
 Wir sind keine erfahrenen Kletterer und haben uns deshalb überwiegend auf Bereiche beschränkt, die wir uns selbst zugetraut haben. Gerade diese kleinen, ungeplanten Ausflüge haben uns aber viel Spaß gemacht.
 
-Daneben gibt es bekanntere Canyons, die man nicht einfach mit einem normalen Pkw erreicht. Wir sins dort mit unserem Mietwagen hingefahren und haben uns dann einen Geländewagen mit Fahrer gebucht, die an der Straße stehen und einen zum Canyon fahren. Dort wiederrum wird man dann einem Guide "übergeben".
+Daneben gibt es bekanntere Canyons, die man nicht einfach mit einem normalen Pkw erreicht. Wir sind dort mit unserem Mietwagen hingefahren und haben uns dann einen Geländewagen mit Fahrer gebucht, die an der Straße stehen und einen zum Canyon fahren. Dort wiederum wird man dann einem Guide "übergeben".
 
 ![Palmen in einem Tal im Sinai-Gebirge.](bilder/dahab-aegypten-aktivurlaub/20240212_124215.jpg)
 
