@@ -68,7 +68,7 @@ Eine Freundin hatte mir empfohlen, auf Lombok Paragliding auszuprobieren. Anders
 
 Alle aus unserer Familie machten mit, außer Hagen. Ihm war die Sache mit der Höhe nicht ganz geheuer, und weil er selbst keine große Lust darauf hatte, verzichtete er lieber. Sogar mein Vater war mit seinen 73 Jahren dabei. Hermine saß während des Fluges auf meinem Schoß, sodass wir gemeinsam mit unserem Piloten zu dritt unter einem Schirm flogen.
 
-![Blick auf die Gleitschirme über Lombok.](bilder/lombok-komodo-nationalpark-reisebericht-mit-kindern/20260930_121138_schirm.jpg)
+![Blick auf einen Gleitschirm über Lombok.](bilder/lombok-komodo-nationalpark-reisebericht-mit-kindern/20260930_121138_schirm.jpg)
 
 Es war ein unglaubliches Erlebnis. Nicht nur wegen des Fliegens selbst, sondern vor allem, weil wir das als Familie gemeinsam machen konnten. Besonders berührt hat mich eine Aussage von Hermine. Sie sagte anschließend, sie glaube, sie hätte gerade die schönste Zeit ihres Lebens erlebt.
 
