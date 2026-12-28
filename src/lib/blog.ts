@@ -17,6 +17,11 @@ import { folgeNachSlug } from "@/lib/folgen";
 //                 Ohne Feld: das erste Bild im Artikel.
 //   kartenbild-position: optional, CSS object-position für den Kartenausschnitt
 //                 (z. B. "50% 70%"), Standard "50% 50%".
+//   bild-positionen: optional, Ausschnitt einzelner Bilder IM ARTIKEL (Hochformat
+//                 wird dort auf 620 px Höhe beschnitten, sonst mittig), z. B.
+//                 bild-positionen:
+//                   "datei.jpg": "50% 68%"
+//                 Dateiname muss im Artikel vorkommen, sonst Build-Abbruch.
 // Bilder als eigener Absatz: ![Bildunterschrift](bilder/<slug>/datei.jpg)
 //
 // Dateien mit "_" am Anfang sind Entwürfe: live NIE sichtbar, nur im
@@ -24,7 +29,7 @@ import { folgeNachSlug } from "@/lib/folgen";
 // README.md wird ignoriert.
 
 export type ArtikelBild = { src: string; alt: string; width: number; height: number };
-export type ArtikelBlock = { art: "html"; html: string } | ({ art: "bild" } & ArtikelBild);
+export type ArtikelBlock = { art: "html"; html: string } | ({ art: "bild"; position?: string } & ArtikelBild);
 
 export type Artikel = {
   slug: string;
@@ -128,6 +133,16 @@ function laden(): Artikel[] {
         if (!kartenbild) {
           throw new Error(`content/blog/${datei}: kartenbild "${name}" kommt im Artikel nicht als Bild vor (erwartet: Dateiname aus bilder/<slug>/, z. B. ${bilder.map((b) => b.src.split("/").pop()).join(", ")}).`);
         }
+      }
+      const bildPositionen = data["bild-positionen"] ?? {};
+      if (typeof bildPositionen !== "object" || Array.isArray(bildPositionen)) {
+        throw new Error(`content/blog/${datei}: bild-positionen muss eine Zuordnung "datei.jpg": "50% 70%" sein.`);
+      }
+      for (const [name, pos] of Object.entries(bildPositionen as Record<string, unknown>)) {
+        const block = bloecke.find((b) => b.art === "bild" && b.src.split("/").pop() === name) as ({ position?: string } & ArtikelBild) | undefined;
+        if (!block) throw new Error(`content/blog/${datei}: bild-positionen "${name}" kommt im Artikel nicht als Bild vor.`);
+        if (!/^\d{1,3}% \d{1,3}%$/.test(String(pos))) throw new Error(`content/blog/${datei}: bild-positionen "${name}": "${pos}" — erwartet z. B. "50% 70%".`);
+        block.position = String(pos);
       }
       const kartenbildPosition = data["kartenbild-position"] ? String(data["kartenbild-position"]) : "50% 50%";
       if (!/^\d{1,3}% \d{1,3}%$/.test(kartenbildPosition)) {

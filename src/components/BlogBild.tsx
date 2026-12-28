@@ -44,12 +44,14 @@ export function ganzesBild(src: string) {
   return /(^|\/)vergleich-[^/]*$/.test(src);
 }
 
-export default function BlogBild({ bild }: { bild: ArtikelBild }) {
+// position: optionaler Ausschnitt (object-position) aus dem Frontmatter
+// `bild-positionen` — nur wirksam, wenn das Bild beschnitten wird.
+export default function BlogBild({ bild, position }: { bild: ArtikelBild; position?: string }) {
   const schmal = bild.width < SPALTE;
   const ganz = ganzesBild(bild.src);
   const sizes = schmal ? `(min-width: 768px) ${bild.width}px, min(calc(100vw - 2rem), ${bild.width}px)` : `(min-width: 768px) ${SPALTE}px, calc(100vw - 2rem)`;
   const bildElement = (
-    <BlogBildRoh bild={bild} sizes={sizes} className={`mx-auto h-auto w-full rounded-2xl shadow-sm ${ganz ? "" : "max-h-[620px] object-cover"}`} style={schmal ? { maxWidth: bild.width } : undefined} />
+    <BlogBildRoh bild={bild} sizes={sizes} className={`mx-auto h-auto w-full rounded-2xl shadow-sm ${ganz ? "" : "max-h-[620px] object-cover"}`} style={schmal || (position && !ganz) ? { ...(schmal ? { maxWidth: bild.width } : {}), ...(position && !ganz ? { objectPosition: position } : {}) } : undefined} />
   );
   return (
     <figure className="my-10">

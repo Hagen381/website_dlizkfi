@@ -109,7 +109,7 @@ export default async function BlogArtikel({ params }: Props) {
         </header>
 
         <div className="artikel mt-10">
-          {a.bloecke.map((b, i) => (b.art === "bild" ? <BlogBild key={i} bild={b} /> : <div key={i} dangerouslySetInnerHTML={{ __html: b.html }} />))}
+          {a.bloecke.map((b, i) => (b.art === "bild" ? <BlogBild key={i} bild={b} position={b.position} /> : <div key={i} dangerouslySetInnerHTML={{ __html: b.html }} />))}
         </div>
 
         {folge && <ThemenChips themen={themenZurFolge(folge.slug)} ziel="blog" className="mt-8" />}
