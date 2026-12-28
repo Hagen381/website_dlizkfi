@@ -77,7 +77,7 @@ Alle drei Varianten haben mich überzeugt. Wenn du nach Vietnam reist und Kaffee
 
 ## Vietnamesisches Essen: Banh Mi, Suppen und Frühlingsrollen
 
-Auch kulinarisch hat uns Hanoi begeistert. Obwohl Vietnam und Thailand direkte Nachbarländer sind, unterscheiden sich die Küchen deutlich voneinander.
+Auch kulinarisch hat uns Hanoi begeistert. Obwohl Vietnam und Thailand nicht weit voneinander entfernt liegen, unterscheiden sich die Küchen deutlich voneinander.
 
 Während wir in Thailand sehr viele Reisgerichte essen, begegneten uns in Vietnam besonders häufig Gerichte mit Reisnudeln und verschiedene Suppen. Natürlich gibt es in beiden Ländern sowohl Reis als auch Nudeln, aber die Zubereitungsarten, Gewürze und Kombinationen unterscheiden sich zum Teil erheblich.
 
