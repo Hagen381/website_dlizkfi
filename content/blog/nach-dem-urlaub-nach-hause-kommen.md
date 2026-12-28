@@ -154,4 +154,4 @@ Nicht, weil unser Zuhause jetzt auf einer tropischen Insel liegt. Sondern weil w
 
 **Wie ist das bei dir?** Freust du dich nach einer Reise darauf, wieder nach Hause zu kommen, oder fällt dir die Rückkehr in den Alltag schwer? Und liegt das für dich eher daran, dass du gerne unterwegs bist, oder an dem Alltag, der dich zu Hause erwartet?
 
-Wenn du wissen möchtest, welche Erlebnisse mich vor unserer Rückkehr nach Thailand so begeistert haben, findest du sie in meinen beiden Indonesien-Reiseberichten über Bali, Gili Air, Lombok und den Komodo-Nationalpark. Auch in meinem Podcast *Das Leben ist zu kurz für irgendwann* erzähle ich ausführlich darüber.
+Wenn du wissen möchtest, welche Erlebnisse mich vor unserer Rückkehr nach Thailand so begeistert haben, findest du sie in meinen beiden Indonesien-Reiseberichten über [Bali, Gili Air, Lombok](/blog/indonesien-rundreise-mit-kindern-bali-gili-air-lombok/) und den [Komodo-Nationalpark](/blog/lombok-komodo-nationalpark-reisebericht-mit-kindern/). Auch in meinem Podcast *Das Leben ist zu kurz für irgendwann* erzähle ich ausführlich darüber.

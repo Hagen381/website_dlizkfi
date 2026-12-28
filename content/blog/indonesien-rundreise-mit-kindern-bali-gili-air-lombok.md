@@ -201,6 +201,6 @@ Schon dieser erste Teil unserer Indonesienreise hat mich darin bestätigt, dass 
 
 Und dabei lag ein großer Teil unserer Reise noch vor uns.
 
-**Im zweiten Teil unseres Indonesien-Reiseberichts** geht es weiter durch die Reisfelder von Tetebatu, zu weiteren Wasserfällen und an die Südküste Lomboks. Dort warten unter anderem ein Surfkurs, unser erstes Paragliding und schließlich die Weiterreise nach Flores, von wo aus wir den Komodo-Nationalpark erkunden.
+**[Im zweiten Teil unseres Indonesien-Reiseberichts](/blog/lombok-komodo-nationalpark-reisebericht-mit-kindern/)** geht es weiter durch die Reisfelder von Tetebatu, zu weiteren Wasserfällen und an die Südküste Lomboks. Dort warten unter anderem ein Surfkurs, unser erstes Paragliding und schließlich die Weiterreise nach Flores, von wo aus wir den Komodo-Nationalpark erkunden.
 
 Wenn du noch mehr über unsere Erlebnisse erfahren möchtest, hör gerne auch in die entsprechende Folge unseres Podcasts *Das Leben ist zu kurz für irgendwann* rein.

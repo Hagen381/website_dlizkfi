@@ -160,6 +160,6 @@ Eines steht für mich jedenfalls fest: Es war eine unserer schönsten gemeinsame
 
 Nach knapp drei Wochen ging es für uns zurück nach Koh Samui. Und damit stellte sich für mich eine interessante Frage: **Wie fühlt es sich eigentlich an, nach einer so schönen Reise nach Hause zu kommen, wenn das Zuhause inzwischen selbst auf einer tropischen Insel liegt?**
 
-Genau darum geht es im nächsten Artikel: *Von Indonesien zurück nach Thailand – warum sich das Nachhausekommen seit unserer Auswanderung anders anfühlt.*
+Genau darum geht es im nächsten Artikel: [Nach dem Urlaub nach Hause kommen: Warum sich das seit unserer Auswanderung anders anfühlt](/blog/nach-dem-urlaub-nach-hause-kommen/).
 
-Wenn du unsere Reise noch einmal von Anfang an verfolgen möchtest, lies gerne auch den ersten Teil unseres Indonesien-Reiseberichts über Bali, Gili Air und den Norden Lomboks. Und natürlich kannst du dir unsere Erlebnisse auch in der entsprechenden Folge meines Podcasts *Das Leben ist zu kurz für irgendwann* anhören.
+Wenn du unsere Reise noch einmal von Anfang an verfolgen möchtest, lies gerne auch den [ersten Teil unseres Indonesien-Reiseberichts](/blog/indonesien-rundreise-mit-kindern-bali-gili-air-lombok/) über Bali, Gili Air und den Norden Lomboks. Und natürlich kannst du dir unsere Erlebnisse auch in der entsprechenden Folge meines Podcasts *Das Leben ist zu kurz für irgendwann* anhören.
