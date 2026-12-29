@@ -71,7 +71,7 @@ Wir sind über Phnom Penh eingereist und haben uns auch die Hauptstadt angeschau
 
 Trotzdem gibt es ausreichend zu entdecken. Man kann verschiedene Tempelanlagen und Sehenswürdigkeiten besuchen, durch die Straßen bummeln und sich durch das Streetfood-Angebot probieren. Vieles lässt sich gut zu Fuß erkunden. Für größere Entfernungen nimmt man einfach ein Tuk-Tuk oder Taxi.
 
-![Der Königspalast in Phnom Penh](bilder/kambodscha-bereisen/IMG_7002.jpg)
+![Der Königspalast in Phnom Penh](bilder/kambodscha-bereisen/koenigspalast-phnom-penh.jpg)
 
 Auch unser Hotel ist mir in besonders guter Erinnerung geblieben. Es war eine wunderschöne, grüne Anlage mitten in der Stadt, mit üppiger tropischer Vegetation und einem Pool. Fast wie ein kleiner Dschungel, obwohl wir uns mitten in Phnom Penh befanden. Bezahlt haben wir dafür ungefähr 50 Euro inklusive Frühstück, was für uns angesichts der schönen Anlage ein wirklich guter Preis war.
 
